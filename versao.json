@@ -1,7 +1,7 @@
 {
-  "build": 353,
-  "version": "3.5.3",
+  "build": 355,
+  "version": "3.5.5",
   "apk": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.zip",
-  "notes": "Logo nova, botão Trailer nos filmes e séries, capa do filme no destaque e pasta Favoritos na central de canais."
+  "notes": "Pasta Favoritos em canais, filmes e séries, último canal já tocando na TV ao vivo e logo nova."
 }

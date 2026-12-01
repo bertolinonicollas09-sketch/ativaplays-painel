@@ -72,6 +72,8 @@ function addMonths(ms, n) {
 }
 const MAC_RE = /^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/;
 const URL_RE = /^https?:\/\/[^\s/$.?#][^\s]*$/i;
+/* Completa o http:// quando o revendedor cola só "servidor.com:8880". */
+const withHttp = u => { u = String(u || '').trim(); return u && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u) ? 'http://' + u : u; };
 const normMac = s => String(s || '').trim().toUpperCase().replace(/-/g, ':');
 const normKey = s => String(s || '').trim().toLowerCase().replace(/[-\s]/g, '');
 const groupKey = k => normKey(k).toUpperCase().replace(/(.{4})(?=.)/g, '$1-');
@@ -1304,7 +1306,7 @@ function toast(kind, text) {
 /* =====================================================================
    AÇÕES
    ===================================================================== */
-const URL_MSG = 'Endereço inválido. Use http:// ou https:// (ex.: http://servidor.com:8080).';
+const URL_MSG = 'Endereço inválido. Exemplo: http://servidor.com:8080 (pode colar sem o http://).';
 const M3U_MSG = 'Link da lista inválido. Cole o endereço inteiro, começando com http:// ou https://.';
 
 /* Roda uma ação do servidor: trava duplo clique, mostra erro, recarrega os dados. */
@@ -1318,8 +1320,8 @@ async function guarded(fn, { reload = true } = {}) {
 
 /* Valida o formulário e monta o corpo que a Edge Function espera. */
 function activationBody(form, requestId) {
-  const m3u = String(form.m3u || '').trim();
-  const url = String(form.url || '').trim();
+  const m3u = withHttp(form.m3u);
+  const url = withHttp(form.url);
   const user = String(form.user || '').trim();
   const kind = form.kind === 'm3u' ? 'm3u' : 'xtream';
   const hasPl = kind === 'm3u' ? m3u !== '' : (url !== '' || user !== '' || String(form.pass) !== '');
@@ -1407,7 +1409,7 @@ const ACTIONS = {
   async 'save-pl'() {
     if (S.mf.busy) return;
     const c = S.data.customers.find(x => x.id === S.modal.id); if (!c) return;
-    const f = S.mf, m3u = String(f.m3u || '').trim(), url = String(f.url || '').trim(), user = String(f.user || '').trim();
+    const f = S.mf, m3u = withHttp(f.m3u), url = withHttp(f.url), user = String(f.user || '').trim();
     if (f.kind === 'm3u') {
       if (!URL_RE.test(m3u)) { f.err = M3U_MSG; return render(); }
     } else {

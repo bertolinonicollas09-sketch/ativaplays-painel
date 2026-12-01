@@ -442,3 +442,6 @@ a.btn { text-decoration: none; }
 .wa-card { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 16px; border-color: rgba(37, 211, 102, .35); }
 .wa-card .big { font-size: 26px; margin: 4px 0; }
 .wa-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Campo de várias linhas (DNS reserva) */
+textarea.in { height: auto; min-height: 96px; padding-top: 10px; padding-bottom: 10px; line-height: 1.5; resize: vertical; }

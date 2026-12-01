@@ -195,7 +195,7 @@ async function loadAll() {
       fetchAll('profiles', 'id,role,parent_id,name,email,active,created_at', 'created_at'),
       fetchAll('wallets', 'owner_id,balance', 'owner_id'),
       fetchAll('credit_ledger', '*', 'id', false, 2000),
-      fetchAll('customers', '*, playlists(id,kind,server_url,username,password,m3u_url,active,sort_order,created_at)', 'created_at')
+      fetchAll('customers', '*, playlists(id,kind,server_url,username,password,m3u_url,backup_urls,active,sort_order,created_at)', 'created_at')
     ]);
     S.data.profiles = prof.map(p => ({ id: p.id, role: p.role, parent: p.parent_id, name: p.name, email: p.email, active: p.active }));
     S.data.wallets = Object.fromEntries(wal.map(w => [w.owner_id, Number(w.balance)]));
@@ -212,7 +212,7 @@ async function loadAll() {
         playlist: p ? {
           kind: p.kind || 'xtream',
           url: p.server_url || '', user: p.username || '', pass: p.password || '',
-          m3u: p.m3u_url || ''
+          m3u: p.m3u_url || '', dns: p.backup_urls || ''
         } : null
       };
     });
@@ -1160,6 +1160,9 @@ function plFieldsModal(f) {
     <div class="f"><label for="m-pass">Senha</label>
       <div class="pw"><input class="in mono" id="m-pass" data-mf="pass" type="${f.show ? 'text' : 'password'}" value="${esc(f.pass)}" style="padding-right:78px" autocapitalize="off" spellcheck="false">
       <button type="button" class="link" data-act="mf-toggle">${f.show ? 'Ocultar' : 'Mostrar'}</button></div></div>
+    <div class="f"><label for="m-dns">DNS reserva (opcional)</label>
+      <textarea class="in mono" id="m-dns" data-mf="dns" rows="4" placeholder="clubedalive.org:8880&#10;lukstv.online:8880" autocapitalize="off" spellcheck="false">${esc(f.dns || '')}</textarea>
+      <span class="hint">Um por linha. Se o endereço principal cair, o app tenta estes sozinho (mesmo usuário e senha).</span></div>
   `}`;
 }
 
@@ -1400,7 +1403,7 @@ const ACTIONS = {
     const c = S.data.customers.find(x => x.id === el.dataset.id); if (!c) return;
     const p = c.playlist || {};
     S.modal = { type: 'playlist', id: c.id };
-    S.mf = { kind: p.kind || 'xtream', url: p.url || '', user: p.user || '', pass: p.pass || '', m3u: p.m3u || '', show: false, err: '', busy: false };
+    S.mf = { kind: p.kind || 'xtream', url: p.url || '', user: p.user || '', pass: p.pass || '', m3u: p.m3u || '', dns: p.dns || '', show: false, err: '', busy: false };
     render();
     document.getElementById(S.mf.kind === 'm3u' ? 'm-m3u' : 'm-url')?.focus();
   },
@@ -1421,6 +1424,7 @@ const ACTIONS = {
       await rpc('upsert_customer_playlist', f.kind === 'm3u'
         ? { p_mac: c.mac, p_server_url: null, p_username: null, p_password: null, p_kind: 'm3u', p_m3u_url: m3u }
         : { p_mac: c.mac, p_server_url: url, p_username: user, p_password: f.pass, p_kind: 'xtream', p_m3u_url: null });
+      await rpc('set_playlist_backups', { p_mac: c.mac, p_backups: f.kind === 'm3u' ? '' : String(f.dns || '') });
       S.flashId = c.id; S.modal = null;
       toast('ok', 'Lista salva. O aparelho pega a nova na próxima abertura do app.');
       await loadAll();

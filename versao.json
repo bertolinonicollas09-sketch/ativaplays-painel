@@ -1,7 +1,7 @@
 {
-  "build": 360,
-  "version": "3.6.0",
+  "build": 361,
+  "version": "3.6.1",
   "apk": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.zip",
-  "notes": "TV nova: player com áudio, legenda e formato da tela, próximo episódio e pular abertura, lista de canais dentro do player, Início estilo cinema, perfil infantil, abre mais rápido e muito mais."
+  "notes": "Celular e PC: formato da tela, velocidade, pular abertura e hora em que o filme termina. TV: visual de cinema, player completo, perfil infantil e destaque do Início sempre cheio."
 }

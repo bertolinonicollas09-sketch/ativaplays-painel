@@ -1,7 +1,7 @@
 {
-  "build": 361,
-  "version": "3.6.1",
+  "build": 363,
+  "version": "3.6.3",
   "apk": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.exe",
-  "notes": "Celular e PC: formato da tela, velocidade, pular abertura e hora em que o filme termina. TV: visual de cinema, player completo, perfil infantil e destaque do Início sempre cheio."
+  "notes": "Canal ao vivo reconecta sozinho, filme que cai no meio (4K) retoma de onde parou, PC com instalador."
 }

@@ -18,6 +18,9 @@ const sb = (CONFIGURED && window.supabase)
 
 /* ---------- Utilidades ---------- */
 const ICON = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  auto: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
   tree: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4.5M12 12H5v4.5M12 12h7v4.5"/>',
@@ -58,6 +61,37 @@ const ICON = {
   link: '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>'
 };
 const ico = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n] || ''}</svg>`;
+
+/* ---------- Tema claro / escuro ----------
+   'auto' segue o aparelho; 'light' e 'dark' ficam guardados no navegador.
+   O style.css lê o atributo data-theme do <html>. */
+const THEME_KEY = 'ativa.theme';
+const themeMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+function themePref() {
+  try { const v = localStorage.getItem(THEME_KEY); return v === 'light' || v === 'dark' ? v : 'auto'; }
+  catch { return 'auto'; }
+}
+function themeNow() { const p = themePref(); return p === 'auto' ? (themeMq && themeMq.matches ? 'light' : 'dark') : p; }
+function applyTheme() {
+  const t = themeNow();
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#F5F6F9' : '#0B0C10');
+}
+function setTheme(p) {
+  try { if (p === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, p); }
+  catch { /* navegador sem storage: a escolha vale só nesta visita */ }
+  applyTheme();
+}
+applyTheme();
+themeMq?.addEventListener?.('change', () => { if (themePref() === 'auto') { applyTheme(); render(); } });
+const themeBtn = (cls = '') => {
+  const light = themeNow() === 'light', tip = light ? 'Mudar para o modo escuro' : 'Mudar para o modo claro';
+  return `<button type="button" class="icon-btn ${cls}" data-act="theme-toggle" title="${tip}" aria-label="${tip}">${ico(light ? 'moon' : 'sun')}</button>`;
+};
+const themeSeg = () => {
+  const p = themePref(), b = (v, icon, txt) => `<button type="button" class="seg-b ${p === v ? 'on' : ''}" data-act="theme-set" data-t="${v}" aria-pressed="${p === v}">${ico(icon)}${txt}</button>`;
+  return `<div class="seg" role="group" aria-label="Aparência do painel">${b('auto', 'auto', 'Automático')}${b('light', 'sun', 'Claro')}${b('dark', 'moon', 'Escuro')}</div>`;
+};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDate = ms => new Date(ms).toLocaleDateString('pt-BR');
 const fmtDT = ms => { const d = new Date(ms); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
@@ -326,7 +360,7 @@ function configHelp() {
 
 function loginView() {
   const l = S.login;
-  return `<div class="center-screen"><div class="login-card">
+  return `<div class="center-screen">${themeBtn('theme-fab')}<div class="login-card">
     <div class="brand"><span class="logo">${ico('play')}</span><span>Ativa<b>Plays</b> <span class="muted" style="font-weight:500;font-size:14px">Painel</span></span></div>
     <p class="sub">Entre com o e-mail e a senha do seu acesso de Admin ou Revendedor.</p>
     <form id="login-form" novalidate>
@@ -406,6 +440,7 @@ function topbar() {
       <button class="wallet" data-act="go" data-page="creditos" title="Seus créditos">
         ${ico('coin')}<b>${isAdm() ? '∞' : fmtC(saldo)}</b>
       </button>
+      ${themeBtn()}
       <button class="icon-btn" data-act="refresh" title="Atualizar dados" ${S.loading ? 'disabled' : ''}>
         ${S.loading ? spin : ico('refresh')}
       </button>
@@ -1052,6 +1087,7 @@ function ajustesView() {
       <div class="kv"><span>Aparelhos na sua árvore</span><b class="num">${visibleCustomers().length}</b></div>
       <div class="kv"><span>Revendedores abaixo</span><b class="num">${visibleResellers().length}</b></div>
       <div class="kv"><span>Dados atualizados</span><b>${S.loadedAt ? fmtDT(S.loadedAt) : '—'}</b></div>
+      <div class="kv look"><span>Aparência do painel</span>${themeSeg()}</div>
       <div class="form-foot">
         <button class="btn ghost" data-act="reload">${ico('refresh')}Atualizar agora</button>
         <button class="btn ghost bad" data-act="logout">${ico('out')}Sair do painel</button>
@@ -1370,6 +1406,8 @@ const ACTIONS = {
   'toggle-pass'() { S.form.showPass = !S.form.showPass; render(); },
   'clear-form'() { Object.assign(S.form, { ...FORM0, kind: S.form.kind }); S.error = null; S.result = null; S.reqId = uuid(); render(); },
   refresh() { return loadAll(); },
+  'theme-toggle'() { setTheme(themeNow() === 'light' ? 'dark' : 'light'); render(); },
+  'theme-set'(el) { setTheme(el.dataset.t); render(); },
   reload() { return loadAll(); },
   async logout() { await sb.auth.signOut(); },
 

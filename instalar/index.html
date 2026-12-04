@@ -2,81 +2,163 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Instalar AtivaPlays</title>
 <meta name="description" content="Passo a passo para instalar o AtivaPlays no seu aparelho.">
-<meta name="theme-color" content="#0D0D0D">
-<link rel="icon" href="mascot.svg">
+<meta name="theme-color" content="#0B0C10">
+<link rel="icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script>/* tema (claro/escuro) antes de desenhar, para a tela não piscar */
+(function(){var d=document.documentElement,v='dark';try{v=localStorage.getItem('ativa.theme');if(v!=='light'&&v!=='dark'){v=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}}catch(e){v='dark';}d.setAttribute('data-theme',v);})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Mesmas cores do site e do painel, nos dois temas (escuro e claro). */
   :root {
-    --bg: #0D0D0D; --surface: #18181B; --surface-2: #1F1F23; --text: #F9FAFB; --text-2: #A1A1AA;
-    --line: rgba(255,255,255,.09); --a1: #F97316; --a2: #EF4444; --ok: #34D399; --wa: #25D366; --warn: #FBBF24;
+    --bg: #0B0C10; --surface: #14171D; --surface-2: #1A1E26; --inset: #0F1116;
+    --text: #F2F4F8; --text-2: #9BA3B4;
+    --line: rgba(255,255,255,.09); --line-2: rgba(255,255,255,.18);
+    --a1: #FF7A1A; --a2: #F4433C; --a-ink: #FFA466; --on-a: #1B0E04;
+    --a-soft: rgba(255,122,26,.13); --a-line: rgba(255,122,26,.40);
+    --ok: #3DDC97; --ok-soft: rgba(61,220,151,.10); --ok-line: rgba(61,220,151,.30); --ok-text: #A7F3D0;
+    --warn-soft: rgba(255,197,61,.10); --warn-line: rgba(255,197,61,.32); --warn-text: #FDE68A;
+    --wa: #25D366; --wa-ink: #6FE8A2; --wa-soft: rgba(37,211,102,.12); --wa-line: rgba(37,211,102,.42);
+    --top: rgba(11,12,16,.8); --shadow: none; --glow: rgba(255,122,26,.18);
+    --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #F6F7FA; --surface: #FFFFFF; --surface-2: #F1F3F7; --inset: #F6F7FA;
+    --text: #131722; --text-2: #566072;
+    --line: rgba(17,24,39,.10); --line-2: rgba(17,24,39,.22);
+    --a-ink: #B8420A; --a-soft: rgba(255,122,26,.12); --a-line: rgba(232,89,12,.42);
+    --ok: #0A7F56; --ok-soft: rgba(16,163,112,.09); --ok-line: rgba(16,163,112,.30); --ok-text: #0B5F42;
+    --warn-soft: rgba(245,158,11,.12); --warn-line: rgba(217,119,6,.34); --warn-text: #7A4504;
+    --wa-ink: #0B7A3C; --wa-line: rgba(18,160,74,.46);
+    --top: rgba(246,247,250,.84); --shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 18px rgba(16,24,40,.05); --glow: rgba(255,122,26,.22);
+    color-scheme: light;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; line-height: 1.5; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body { background: var(--bg) radial-gradient(44rem 19rem at 50% 7rem, var(--glow), transparent 72%) no-repeat; color: var(--text); font: 400 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 64px; }
-  header { text-align: center; padding: 40px 0 24px; background: radial-gradient(ellipse at 50% 0%, rgba(249,115,22,.16), transparent 65%); }
-  header img { width: 76px; }
-  .word { font-weight: 800; font-size: 30px; letter-spacing: -.02em; margin-top: 6px; }
-  .word b { background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  header p { color: var(--text-2); margin-top: 6px; }
-  h2 { font-size: 15px; color: var(--text-2); text-transform: uppercase; letter-spacing: .08em; margin: 28px 4px 12px; }
-  details { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 12px; overflow: hidden; }
-  details[open] { border-color: rgba(249,115,22,.5); }
-  summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+  svg { flex: none; }
+  :focus-visible { outline: 3px solid var(--a1); outline-offset: 3px; border-radius: 10px; }
+
+  /* topo */
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--top); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+  .bar div { max-width: 760px; margin: 0 auto; height: 60px; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font: 800 21px/1 var(--display); letter-spacing: -.02em; margin-right: auto; }
+  .brand img { width: 32px; height: 32px; }
+  .brand b { color: var(--a1); }
+  .tbtn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text-2); cursor: pointer; box-shadow: var(--shadow); }
+  .tbtn:hover { color: var(--text); border-color: var(--line-2); }
+  .tbtn svg { width: 18px; height: 18px; }
+  .tbtn .moon { display: none; }
+  [data-theme="light"] .tbtn .sun { display: none; }
+  [data-theme="light"] .tbtn .moon { display: block; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
+  .intro { position: relative; text-align: center; padding: 44px 0 12px; }
+  .eyebrow { font: 600 12.5px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--a-ink); }
+  h1 { font: 800 clamp(32px, 7vw, 46px)/1.05 var(--display); letter-spacing: -.03em; margin-top: 14px; text-wrap: balance; }
+  h1 b { background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .intro p:last-child { color: var(--text-2); margin-top: 12px; font-size: 17px; }
+  h2 { font: 600 12.5px/1 Inter, sans-serif; color: var(--text-2); text-transform: uppercase; letter-spacing: .12em; margin: 36px 4px 14px; }
+
+  /* um aparelho por linha; abre um de cada vez */
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow); transition: border-color .15s; }
+  details:hover { border-color: var(--line-2); }
+  details[open] { border-color: var(--a-line); }
+  summary { list-style: none; cursor: pointer; padding: 15px 16px; display: flex; align-items: center; gap: 14px; }
   summary::-webkit-details-marker { display: none; }
-  .ico { width: 44px; height: 44px; flex: none; border-radius: 12px; background: rgba(249,115,22,.14); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .ico { width: 46px; height: 46px; border-radius: 13px; background: var(--a-soft); color: var(--a1); display: grid; place-items: center; }
+  .ico svg { width: 23px; height: 23px; }
+  .soon .ico { background: var(--surface-2); color: var(--text-2); }
   .st { flex: 1; min-width: 0; }
-  .st b { display: block; font-size: 16px; }
-  .st small { display: block; color: var(--text-2); font-size: 13px; margin-top: 2px; }
-  .chev { color: var(--text-2); transition: transform .2s; }
-  details[open] .chev { transform: rotate(90deg); }
-  .body { padding: 0 18px 18px; border-top: 1px solid var(--line); }
-  ol { margin: 14px 0 0 0; padding-left: 22px; }
-  li { margin: 10px 0; }
-  li::marker { color: var(--a1); font-weight: 800; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 12px; font-weight: 700; text-decoration: none; margin-top: 12px; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
-  .btn.main { background: linear-gradient(90deg, var(--a1), var(--a2)); color: #fff; width: 100%; }
-  .btn.wa { background: var(--wa); color: #06210F; width: 100%; }
-  .btn.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
-  .url { margin-top: 8px; display: flex; gap: 8px; align-items: stretch; }
-  .url code { flex: 1; min-width: 0; padding: 12px; border-radius: 10px; background: var(--bg); border: 1px dashed rgba(249,115,22,.6); font: 600 14px/1.4 ui-monospace, Consolas, monospace; word-break: break-all; }
-  .url .btn { margin: 0; min-height: auto; padding: 0 14px; }
-  .note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); color: #FDE68A; font-size: 14px; }
-  .note.ok { background: rgba(52,211,153,.08); border-color: rgba(52,211,153,.3); color: #A7F3D0; }
-  .muted { color: var(--text-2); }
-  .soon .ico { background: rgba(255,255,255,.06); }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
-  .card h3 { font-size: 17px; }
-  .card p { color: var(--text-2); margin-top: 6px; }
-  .steps3 { display: grid; gap: 10px; margin-top: 12px; }
+  .st b { display: block; font-size: 16px; font-weight: 600; }
+  .st small { display: block; color: var(--text-2); font-size: 13.5px; margin-top: 2px; }
+  .chev { width: 20px; height: 20px; color: var(--text-2); transition: transform .2s; }
+  details[open] .chev { transform: rotate(90deg); color: var(--a1); }
+  .body { padding: 4px 18px 20px; border-top: 1px solid var(--line); }
+  .body > p { margin-top: 14px; }
+  ol { list-style: none; margin: 16px 0 0; counter-reset: n; display: grid; gap: 14px; }
+  ol > li { counter-increment: n; position: relative; padding-left: 40px; min-height: 28px; }
+  ol > li::before { content: counter(n); position: absolute; left: 0; top: -1px; width: 28px; height: 28px; border-radius: 50%; background: var(--a-soft); color: var(--a-ink); font: 700 13.5px/28px Inter, sans-serif; text-align: center; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 20px; border-radius: 999px; text-decoration: none; margin-top: 16px; border: 1px solid transparent; font: 700 15.5px/1 Inter, sans-serif; cursor: pointer; transition: filter .15s, transform .15s, background .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn svg { width: 19px; height: 19px; }
+  .btn.main { background: linear-gradient(90deg, var(--a1), var(--a2)); color: var(--on-a); width: 100%; box-shadow: 0 12px 28px -12px var(--a1); }
+  .btn.main:hover { filter: brightness(1.06); }
+  .btn.wa { background: var(--wa); color: #06210F; width: 100%; box-shadow: 0 12px 28px -14px var(--wa); }
+  .btn.wa.soft { background: var(--wa-soft); border-color: var(--wa-line); color: var(--wa-ink); box-shadow: none; }
+  .btn.ghost { background: var(--text); color: var(--bg); min-height: 0; margin: 0; padding: 0 16px; font-size: 13.5px; }
+  .url { margin-top: 10px; display: flex; gap: 6px; align-items: stretch; background: var(--a-soft); border: 1px dashed var(--a-line); border-radius: 999px; padding: 5px 5px 5px 18px; }
+  .url code { flex: 1; min-width: 0; align-self: center; font: 600 15px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; word-break: break-all; }
+  .url .btn { min-height: 38px; }
+  .url + br { display: none; }
+  .note { display: flex; gap: 10px; margin-top: 16px; padding: 12px 14px; border-radius: 13px; background: var(--warn-soft); border: 1px solid var(--warn-line); color: var(--warn-text); font-size: 14.5px; }
+  .note svg { width: 18px; height: 18px; margin-top: 2px; }
+  .note.ok { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok-text); }
+  .muted { color: var(--text-2); font-size: 14.5px; display: block; margin-top: 6px; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
+  .card h3 { font: 800 22px/1.15 var(--display); letter-spacing: -.02em; }
+  .card > p { color: var(--text-2); margin-top: 8px; }
+  .card > p b { color: var(--text); }
+  .steps3 { display: grid; gap: 12px; margin-top: 18px; }
   .s3 { display: flex; gap: 12px; align-items: flex-start; }
-  .s3 i { font-style: normal; width: 28px; height: 28px; flex: none; border-radius: 50%; background: linear-gradient(135deg, var(--a1), var(--a2)); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-  footer { text-align: center; color: var(--text-2); font-size: 13px; margin-top: 36px; }
-  .copied { color: var(--ok) !important; }
+  .s3 i { font-style: normal; width: 28px; height: 28px; flex: none; border-radius: 50%; background: linear-gradient(135deg, var(--a1), var(--a2)); color: var(--on-a); font-weight: 800; display: grid; place-items: center; font-size: 13.5px; }
+  footer { text-align: center; color: var(--text-2); font-size: 13.5px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); }
+  footer a { color: var(--a-ink); font-weight: 600; text-underline-offset: 3px; }
+  .copied { background: var(--ok) !important; color: #04130C !important; }
 </style>
 </head>
 <body>
-<header>
-  <img src="mascot.svg" alt="">
-  <div class="word">Ativa<b>Plays</b></div>
-  <p>Escolha o seu aparelho e siga o passo a passo.</p>
-</header>
+
+<!-- ícones usados na página (um só lugar, repetidos com <use>) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="i-phone" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></g>
+    <g id="i-tv" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></g>
+    <g id="i-stick" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="16" rx="2"/><path d="M10.5 18v4h3v-4"/><circle cx="12" cy="7" r="1.6"/><path d="M12 12v.01"/></g>
+    <g id="i-pc" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M2 20h20"/></g>
+    <g id="i-smart" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m10.5 8 4 2.5-4 2.5z"/></g>
+    <g id="i-clock" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <g id="i-chev" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></g>
+    <g id="i-down" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></g>
+    <g id="i-chat" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></g>
+    <g id="i-info" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></g>
+    <g id="i-check" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></g>
+  </defs>
+</svg>
+
+<div class="bar"><div>
+  <a class="brand" href="https://bertolinonicollas09-sketch.github.io/ativaplays-site/"><img src="mascot.svg" alt=""><span>Ativa<b>Plays</b></span></a>
+  <button class="tbtn" type="button" id="tema" aria-label="Trocar entre modo claro e escuro" title="Modo claro / escuro">
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+  </button>
+</div></div>
 
 <main class="wrap">
+  <header class="intro">
+    <p class="eyebrow">Passo a passo</p>
+    <h1>Instale o <b>AtivaPlays</b></h1>
+    <p>Escolha o seu aparelho e siga o passo a passo.</p>
+  </header>
 
   <h2>Escolha o aparelho</h2>
 
   <!-- ANDROID CELULAR / TABLET -->
   <details>
-    <summary><span class="ico">📱</span><span class="st"><b>Celular ou tablet Android</b><small>Samsung, Motorola, Xiaomi, etc.</small></span><span class="chev">›</span></summary>
+    <summary><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="st"><b>Celular ou tablet Android</b><small>Samsung, Motorola, Xiaomi, etc.</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></summary>
     <div class="body">
-      <a class="btn main" href="../tv.apk" download>⬇ Baixar o AtivaPlays (Android)</a>
+      <a class="btn main" href="../tv.apk" download><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg>Baixar o AtivaPlays (Android)</a>
       <ol>
         <li>Toque no botão acima. O celular baixa o arquivo <b>tv.apk</b>.</li>
         <li>Quando terminar, toque em <b>Abrir</b> (ou abra a pasta <b>Downloads</b> e toque no arquivo).</li>
@@ -89,33 +171,31 @@
 
   <!-- ANDROID TV / GOOGLE TV -->
   <details>
-    <summary><span class="ico">📺</span><span class="st"><b>TV com Android TV ou Google TV</b><small>TCL, Philco, Sony, Xiaomi, Positivo, AOC, Philips, TV Box, Chromecast com Google TV</small></span><span class="chev">›</span></summary>
+    <summary><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tv"/></svg></span><span class="st"><b>TV com Android TV ou Google TV</b><small>TCL, Philco, Sony, Xiaomi, Positivo, AOC, Philips, TV Box, Chromecast com Google TV</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></summary>
     <div class="body">
       <ol>
         <li>Na TV, abra a <b>Play Store</b> (Google Play), procure <b>Downloader</b> e instale. É o app de ícone <b>laranja</b>.</li>
         <li>Abra o <b>Downloader</b>. Se pedir acesso a arquivos, toque em <b>Permitir</b>.</li>
-        <li>No campo de endereço, digite com o controle:
-          <div class="url"><code id="u-tv">is.gd/ativaplays</code><button class="btn ghost" data-copy="u-tv">Copiar</button></div>
-          e aperte <b>Go</b>.</li>
+        <li>No campo de endereço, digite com o controle o endereço abaixo e aperte <b>Go</b>:
+          <div class="url"><code id="u-tv">is.gd/ativaplays</code><button class="btn ghost" data-copy="u-tv">Copiar</button></div></li>
         <li>Se a TV disser que <b>não permite instalar apps desta fonte</b>, toque em <b>Configurações</b>, ative para o <b>Downloader</b> e volte.</li>
         <li>Toque em <b>Instalar</b> e depois em <b>Abrir</b>.</li>
         <li>O AtivaPlays fica na tela inicial da TV, em <b>Apps</b>. Siga <b>Depois de instalar</b>, lá embaixo.</li>
       </ol>
-      <div class="note ok">Use as setas do controle para andar, <b>OK</b> para abrir e <b>Voltar</b> para sair. No player, <b>OK</b> abre as opções e a escolha de qualidade.</div>
+      <div class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><div>Use as setas do controle para andar, <b>OK</b> para abrir e <b>Voltar</b> para sair. No player, <b>OK</b> abre as opções e a escolha de qualidade.</div></div>
     </div>
   </details>
 
   <!-- FIRE TV -->
   <details>
-    <summary><span class="ico">🔥</span><span class="st"><b>Fire TV Stick (Amazon)</b><small>Fire TV Stick, Fire TV Stick 4K, Fire TV Cube</small></span><span class="chev">›</span></summary>
+    <summary><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-stick"/></svg></span><span class="st"><b>Fire TV Stick (Amazon)</b><small>Fire TV Stick, Fire TV Stick 4K, Fire TV Cube</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></summary>
     <div class="body">
       <ol>
         <li>Na tela inicial, vá em <b>Buscar</b> (lupa), digite <b>Downloader</b> e instale.</li>
         <li>Vá em <b>Configurações</b> → <b>Minha Fire TV</b> → <b>Opções do desenvolvedor</b> → <b>Instalar apps desconhecidos</b> → ative para o <b>Downloader</b>.
-          <br><span class="muted">Se não aparecer “Opções do desenvolvedor”: vá em Minha Fire TV → <b>Sobre</b> e aperte <b>OK 7 vezes</b> em cima do nome do aparelho. Volte uma tela e a opção aparece.</span></li>
-        <li>Abra o <b>Downloader</b>, digite o endereço:
-          <div class="url"><code id="u-fire">is.gd/ativaplays</code><button class="btn ghost" data-copy="u-fire">Copiar</button></div>
-          e aperte <b>Go</b>.</li>
+          <span class="muted">Se não aparecer “Opções do desenvolvedor”: vá em Minha Fire TV → <b>Sobre</b> e aperte <b>OK 7 vezes</b> em cima do nome do aparelho. Volte uma tela e a opção aparece.</span></li>
+        <li>Abra o <b>Downloader</b>, digite o endereço abaixo e aperte <b>Go</b>:
+          <div class="url"><code id="u-fire">is.gd/ativaplays</code><button class="btn ghost" data-copy="u-fire">Copiar</button></div></li>
         <li>Toque em <b>Instalar</b> e depois em <b>Abrir</b>.</li>
         <li>Siga <b>Depois de instalar</b>, lá embaixo.</li>
       </ol>
@@ -124,35 +204,35 @@
 
   <!-- WINDOWS -->
   <details>
-    <summary><span class="ico">💻</span><span class="st"><b>Computador Windows</b><small>Windows 10 ou 11</small></span><span class="chev">›</span></summary>
+    <summary><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pc"/></svg></span><span class="st"><b>Computador Windows</b><small>Windows 10 ou 11</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></summary>
     <div class="body">
-      <a class="btn main" href="../pc.exe" download>⬇ Baixar o AtivaPlays (Windows)</a>
+      <a class="btn main" href="../pc.exe" download><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg>Baixar o AtivaPlays (Windows)</a>
       <ol>
         <li>Clique no botão acima e espere baixar o arquivo <b>pc.exe</b> (o instalador).</li>
         <li>Abra o arquivo baixado (dois cliques).</li>
         <li>Se aparecer <b>“O Windows protegeu o computador”</b>, clique em <b>Mais informações</b> → <b>Executar assim mesmo</b>.</li>
         <li>Pronto: o AtivaPlays abre sozinho e fica com um atalho na <b>Área de trabalho</b> e no menu <b>Iniciar</b>.</li>
       </ol>
-      <div class="note">Para atualizar depois, é só baixar e abrir o instalador de novo: ele troca a versão sem apagar nada.</div>
+      <div class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg><div>Para atualizar depois, é só baixar e abrir o instalador de novo: ele troca a versão sem apagar nada.</div></div>
     </div>
   </details>
 
   <!-- SAMSUNG / LG -->
-  <details class="soon">
-    <summary><span class="ico">🖥️</span><span class="st"><b>TV Samsung ou LG</b><small>Smart TVs Tizen (Samsung) e webOS (LG)</small></span><span class="chev">›</span></summary>
+  <details>
+    <summary><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-smart"/></svg></span><span class="st"><b>TV Samsung ou LG</b><small>Smart TVs Tizen (Samsung) e webOS (LG)</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></summary>
     <div class="body">
-      <p style="margin-top:14px">O app para <b>Samsung</b> e <b>LG</b> está pronto, mas essas TVs só aceitam apps da <b>loja oficial</b> delas. Enquanto o AtivaPlays não chega nas lojas, a instalação é feita <b>com a ajuda do suporte</b>.</p>
-      <a class="btn wa" href="https://wa.me/5511985108317?text=Ol%C3%A1!%20Quero%20instalar%20o%20AtivaPlays%20na%20minha%20TV%20Samsung%2FLG." target="_blank" rel="noopener">💬 Falar com o suporte</a>
-      <div class="note ok">Tem um <b>TV Box</b>, <b>Fire TV Stick</b> ou <b>Chromecast com Google TV</b>? Ligue na TV Samsung/LG e use o passo a passo deles: funciona na hora.</div>
+      <p>O app para <b>Samsung</b> e <b>LG</b> está pronto, mas essas TVs só aceitam apps da <b>loja oficial</b> delas. Enquanto o AtivaPlays não chega nas lojas, a instalação é feita <b>com a ajuda do suporte</b>.</p>
+      <a class="btn wa" href="https://wa.me/5511985108317?text=Ol%C3%A1!%20Quero%20instalar%20o%20AtivaPlays%20na%20minha%20TV%20Samsung%2FLG." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg>Falar com o suporte</a>
+      <div class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><div>Tem um <b>TV Box</b>, <b>Fire TV Stick</b> ou <b>Chromecast com Google TV</b>? Ligue na TV Samsung/LG e use o passo a passo deles: funciona na hora.</div></div>
     </div>
   </details>
 
   <!-- APPLE / ROKU -->
   <details class="soon">
-    <summary><span class="ico">🍎</span><span class="st"><b>iPhone, iPad, Apple TV, Mac ou Roku</b><small>Ainda não disponível</small></span><span class="chev">›</span></summary>
+    <summary><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="st"><b>iPhone, iPad, Apple TV, Mac ou Roku</b><small>Ainda não disponível</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></summary>
     <div class="body">
-      <p style="margin-top:14px">O AtivaPlays ainda não está disponível para aparelhos <b>Apple</b> e <b>Roku</b>.</p>
-      <div class="note ok">Alternativa: um <b>Fire TV Stick</b>, <b>Chromecast com Google TV</b> ou <b>TV Box Android</b> ligado na TV resolve: siga o passo a passo deles acima.</div>
+      <p>O AtivaPlays ainda não está disponível para aparelhos <b>Apple</b> e <b>Roku</b>.</p>
+      <div class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><div>Alternativa: um <b>Fire TV Stick</b>, <b>Chromecast com Google TV</b> ou <b>TV Box Android</b> ligado na TV resolve: siga o passo a passo deles acima.</div></div>
     </div>
   </details>
 
@@ -165,21 +245,21 @@
       <div class="s3"><i>2</i><div><b>Tire uma foto da tela</b> e envie para quem vendeu o seu acesso (ou para o suporte).</div></div>
       <div class="s3"><i>3</i><div>Quando liberarem, aperte <b>“Já ativei, continuar”</b>. Pronto!</div></div>
     </div>
-    <a class="btn wa" href="https://wa.me/5511985108317?text=Ol%C3%A1!%20Instalei%20o%20AtivaPlays%20e%20quero%20ativar.%20Vou%20mandar%20a%20foto%20dos%20c%C3%B3digos." target="_blank" rel="noopener">💬 Enviar pelo WhatsApp</a>
+    <a class="btn wa" href="https://wa.me/5511985108317?text=Ol%C3%A1!%20Instalei%20o%20AtivaPlays%20e%20quero%20ativar.%20Vou%20mandar%20a%20foto%20dos%20c%C3%B3digos." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg>Enviar pelo WhatsApp</a>
   </div>
 
   <h2>Precisa de ajuda?</h2>
   <div class="card">
     <h3>Suporte AtivaPlays</h3>
     <p>Ativações, recarga e qualquer problema: <b>WhatsApp +55 11 98510-8317</b>.</p>
-    <a class="btn wa" href="https://wa.me/5511985108317?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20para%20instalar%20o%20AtivaPlays." target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
+    <a class="btn wa soft" href="https://wa.me/5511985108317?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20para%20instalar%20o%20AtivaPlays." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg>Chamar no WhatsApp</a>
   </div>
 
-  <footer>AtivaPlays · player de listas. O app não traz conteúdo: você usa a lista cadastrada para o seu aparelho.</footer>
+  <footer>AtivaPlays · player de listas. O app não traz conteúdo: você usa a lista cadastrada para o seu aparelho.<br><a href="https://bertolinonicollas09-sketch.github.io/ativaplays-site/">Conhecer o AtivaPlays</a></footer>
 </main>
 
 <script>
-  // Botão "Copiar" do endereço; abre só um aparelho por vez.
+  // Botão "Copiar" do endereço; abre só um aparelho por vez; botão de tema.
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.preventDefault();
@@ -194,6 +274,16 @@
       document.querySelectorAll('details').forEach(function (o) { if (o !== d) { o.open = false; } });
     });
   });
+  (function () {
+    var root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+    function paint() { if (meta) { meta.setAttribute('content', root.getAttribute('data-theme') === 'light' ? '#F6F7FA' : '#0B0C10'); } }
+    paint();
+    document.getElementById('tema').addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next); paint();
+      try { localStorage.setItem('ativa.theme', next); } catch (e) { /* sem storage: vale só nesta visita */ }
+    });
+  })();
 </script>
 </body>
 </html>

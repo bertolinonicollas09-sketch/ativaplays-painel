@@ -18,6 +18,7 @@ const sb = (CONFIGURED && window.supabase)
 
 /* ---------- Utilidades ---------- */
 const ICON = {
+  chev: '<path d="m9 6 6 6-6 6"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
   auto: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',
@@ -75,7 +76,7 @@ function themeNow() { const p = themePref(); return p === 'auto' ? (themeMq && t
 function applyTheme() {
   const t = themeNow();
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#F5F6F9' : '#0B0C10');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#F3F5FA' : '#0B1020');
 }
 function setTheme(p) {
   try { if (p === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, p); }
@@ -92,6 +93,37 @@ const themeSeg = () => {
   const p = themePref(), b = (v, icon, txt) => `<button type="button" class="seg-b ${p === v ? 'on' : ''}" data-act="theme-set" data-t="${v}" aria-pressed="${p === v}">${ico(icon)}${txt}</button>`;
   return `<div class="seg" role="group" aria-label="Aparência do painel">${b('auto', 'auto', 'Automático')}${b('light', 'sun', 'Claro')}${b('dark', 'moon', 'Escuro')}</div>`;
 };
+/* ---------- Cor de destaque do painel ----------
+   Cinco opções; a escolha fica guardada no navegador. O style.css lê o
+   atributo data-accent do <html> (sem atributo = índigo, a cor padrão). */
+const ACCENT_KEY = 'ativa.painel.cor';
+const ACCENTS = [
+  ['indigo', 'Índigo', '#4F46E5', '#7C3AED'],
+  ['azul', 'Azul', '#2563EB', '#0284C7'],
+  ['esmeralda', 'Esmeralda', '#047857', '#0F766E'],
+  ['laranja', 'Laranja AtivaPlays', '#FF7A1A', '#F4433C'],
+  ['rosa', 'Rosa', '#DB2777', '#E11D48']
+];
+function accentNow() {
+  try { const v = localStorage.getItem(ACCENT_KEY); return ACCENTS.some(a => a[0] === v) ? v : 'indigo'; }
+  catch { return 'indigo'; }
+}
+function applyAccent() {
+  const a = accentNow();
+  if (a === 'indigo') delete document.documentElement.dataset.accent; else document.documentElement.dataset.accent = a;
+}
+function setAccent(a) {
+  try { if (a === 'indigo') localStorage.removeItem(ACCENT_KEY); else localStorage.setItem(ACCENT_KEY, a); }
+  catch { /* navegador sem storage: a escolha vale só nesta visita */ }
+  applyAccent();
+}
+applyAccent();
+const accentDots = () => {
+  const now = accentNow();
+  return `<div class="swatches" role="group" aria-label="Cor do painel">${ACCENTS.map(([id, nome, c1, c2]) =>
+    `<button type="button" class="sw ${now === id ? 'on' : ''}" data-act="accent-set" data-c="${id}" title="${nome}" aria-label="${nome}" aria-pressed="${now === id}" style="background:linear-gradient(135deg,${c1},${c2})"></button>`).join('')}</div>`;
+};
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDate = ms => new Date(ms).toLocaleDateString('pt-BR');
 const fmtDT = ms => { const d = new Date(ms); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
@@ -183,7 +215,7 @@ const S = {
   data: { profiles: [], wallets: {}, ledger: [], customers: [] },
 
   /* Uma página por vez; o menu lateral é quem troca. */
-  route: 'painel', nav: false,
+  route: 'painel', nav: false, gq: '', dashDays: 14,
 
   q: '', cfilter: 'all', cLimit: 60,
   lfilter: 'all', lLimit: 80, rq: '', pq: '', pkind: 'all', plOpen: null,
@@ -360,17 +392,32 @@ function configHelp() {
 
 function loginView() {
   const l = S.login;
-  return `<div class="center-screen">${themeBtn('theme-fab')}<div class="login-card">
-    <div class="brand"><span class="logo">${ico('play')}</span><span>Ativa<b>Plays</b> <span class="muted" style="font-weight:500;font-size:14px">Painel</span></span></div>
-    <p class="sub">Entre com o e-mail e a senha do seu acesso de Admin ou Revendedor.</p>
-    <form id="login-form" novalidate>
-      <div class="f"><label for="l-email">E-mail</label><input class="in" id="l-email" data-login="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(l.email)}" required></div>
-      <div class="f"><label for="l-pass">Senha</label><input class="in" id="l-pass" data-login="pass" type="password" autocomplete="current-password" value="${esc(l.pass)}" required></div>
-      ${l.err ? `<div class="banner err" role="alert">${ico('alert')}<div>${esc(l.err)}</div></div>` : ''}
-      <button type="submit" class="btn primary" ${l.busy ? 'disabled' : ''}>${l.busy ? spin + 'Entrando…' : 'Entrar'}</button>
-    </form>
-    <p class="hint" style="margin:16px 0 0">Esqueceu a senha ou precisa de ajuda? Chame o suporte no WhatsApp: <a href="${waLink('Olá! Preciso de ajuda para entrar no painel AtivaPlays.')}" target="_blank" rel="noopener">${SUPORTE_TXT}</a>.</p>
-  </div></div>`;
+  return `<div class="auth">${themeBtn('theme-fab')}
+    <aside class="auth-art">
+      <div class="brand"><span class="logo">${ico('play')}</span><span>Ativa<b>Plays</b></span></div>
+      <div class="auth-msg">
+        <h1>O painel do revendedor.</h1>
+        <p>Ative aparelhos, cadastre listas e acompanhe seus créditos em um só lugar.</p>
+        <ul>
+          <li>${ico('bolt')}Ativação pelo MAC do aparelho</li>
+          <li>${ico('users')}Sub-revendedores com créditos próprios</li>
+          <li>${ico('ledger')}Extrato de tudo o que entra e sai</li>
+        </ul>
+      </div>
+      <small>AtivaPlays · Painel</small>
+    </aside>
+    <main class="auth-form"><div class="login-card">
+      <h2>Entrar</h2>
+      <p class="sub">Use o e-mail e a senha do seu acesso de Admin ou Revendedor.</p>
+      <form id="login-form" novalidate>
+        <div class="f"><label for="l-email">E-mail</label><input class="in" id="l-email" data-login="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(l.email)}" required></div>
+        <div class="f"><label for="l-pass">Senha</label><input class="in" id="l-pass" data-login="pass" type="password" autocomplete="current-password" value="${esc(l.pass)}" required></div>
+        ${l.err ? `<div class="banner err" role="alert">${ico('alert')}<div>${esc(l.err)}</div></div>` : ''}
+        <button type="submit" class="btn primary" ${l.busy ? 'disabled' : ''}>${l.busy ? spin + 'Entrando…' : 'Entrar'}</button>
+      </form>
+      <p class="hint" style="margin:16px 0 0">Esqueceu a senha ou precisa de ajuda? Chame o suporte no WhatsApp: <a href="${waLink('Olá! Preciso de ajuda para entrar no painel AtivaPlays.')}" target="_blank" rel="noopener">${SUPORTE_TXT}</a>.</p>
+    </div></main>
+  </div>`;
 }
 
 function noProfileView() {
@@ -400,7 +447,8 @@ const brand = (size = '') => `<span class="brand ${size}"><span class="logo">${i
 function sidebar() {
   const r = S.route;
   return `<aside class="side ${S.nav ? 'open' : ''}" id="side">
-    <div class="side-top">${brand()}<button class="icon-btn only-mobile" data-act="nav-close" aria-label="Fechar menu">${ico('x')}</button></div>
+    <div class="side-top">${brand()}<button class="icon-btn sm only-mobile" data-act="nav-close" aria-label="Fechar menu">${ico('x')}</button></div>
+    <button class="side-cta" data-act="go" data-page="dispositivos" data-focus="f-mac">${ico('bolt')}<span>Ativar aparelho</span></button>
     <nav class="side-nav">
       ${PAGES.map(g => `
         <div class="side-group">${esc(g.group)}</div>
@@ -412,14 +460,19 @@ function sidebar() {
       `).join('')}
     </nav>
     <div class="side-foot">
+      <button class="side-wallet" data-act="go" data-page="creditos" title="Seus créditos">
+        <span class="sw-ico">${ico('coin')}</span>
+        <span><small>Seus créditos</small><b class="num">${isAdm() ? '∞' : fmtC(myBalance())}</b></span>
+        ${ico('chev')}
+      </button>
       <div class="who">
         <span class="avatar">${esc(initials(me()?.name))}</span>
         <div style="min-width:0">
           <div class="t">${esc(me()?.name || '')}</div>
           <small class="muted">${isAdm() ? 'Administrador' : 'Revendedor'}</small>
         </div>
+        <button class="icon-btn sm" data-act="logout" title="Sair do painel" aria-label="Sair do painel">${ico('out')}</button>
       </div>
-      <button class="btn sm ghost full" data-act="logout">${ico('out')}Sair</button>
     </div>
   </aside>`;
 }
@@ -431,21 +484,33 @@ function topbar() {
   const saldo = myBalance();
   return `<header class="top">
     <button class="icon-btn only-mobile" data-act="nav-open" aria-label="Abrir menu">${ico('menu')}</button>
-    <div class="crumb">
-      <span class="muted">Painel</span>
-      <span class="sep">•</span>
-      <b>${esc(p.label)}</b>
-    </div>
+    <div class="crumb"><b>${esc(p.label)}</b></div>
+    <div class="gsearch">${ico('search')}<input id="f-gq" data-gq placeholder="Buscar aparelho por MAC, nome ou servidor" value="${esc(S.gq)}" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Buscar aparelho"><kbd>/</kbd></div>
     <div class="top-actions">
+      <button class="icon-btn only-mobile" data-act="go" data-page="dispositivos" data-focus="f-q" title="Buscar aparelho" aria-label="Buscar aparelho">${ico('search')}</button>
       <button class="wallet" data-act="go" data-page="creditos" title="Seus créditos">
         ${ico('coin')}<b>${isAdm() ? '∞' : fmtC(saldo)}</b>
       </button>
       ${themeBtn()}
-      <button class="icon-btn" data-act="refresh" title="Atualizar dados" ${S.loading ? 'disabled' : ''}>
+      <button class="icon-btn" data-act="refresh" title="Atualizar dados" aria-label="Atualizar dados" ${S.loading ? 'disabled' : ''}>
         ${S.loading ? spin : ico('refresh')}
       </button>
+      <button class="top-av" data-act="go" data-page="ajustes" title="Sua conta" aria-label="Sua conta">${esc(initials(me()?.name))}</button>
     </div>
   </header>`;
+}
+
+/* Atalhos do celular: os quatro lugares mais usados e o botão de ativar no meio. */
+function bottomNav() {
+  const r = S.route;
+  const it = (id, icon, label) => `<button class="bn-i ${r === id ? 'sel' : ''}" data-act="go" data-page="${id}">${ico(icon)}<span>${label}</span></button>`;
+  return `<nav class="bnav" aria-label="Atalhos">
+    ${it('painel', 'grid', 'Painel')}
+    ${it('dispositivos', 'tv', 'Aparelhos')}
+    <button class="bn-fab" data-act="go" data-page="dispositivos" data-focus="f-mac" title="Ativar aparelho" aria-label="Ativar aparelho">${ico('bolt')}</button>
+    ${it('creditos', 'coin', 'Créditos')}
+    <button class="bn-i" data-act="nav-open">${ico('menu')}<span>Menu</span></button>
+  </nav>`;
 }
 
 function shell(body) {
@@ -457,7 +522,8 @@ function shell(body) {
       ${S.loadError ? `<div class="banner err" role="alert">${ico('alert')}<div><b>Não foi possível atualizar os dados.</b><div class="muted" style="font-size:12px">${esc(S.loadError)}</div></div></div>` : ''}
       ${body}
     </main>
-  </div>`;
+  </div>
+  ${bottomNav()}`;
 }
 
 /* Cabeçalho de página: título, explicação curta e botões de ação. */
@@ -471,57 +537,125 @@ function pageHead(title, sub, actions = '') {
 /* ---------- Painel (visão geral) ---------- */
 function kpi(label, value, icon, tone = '', action = '') {
   return `<button class="kpi ${tone}" ${action}>
-    <span class="kpi-ico">${ico(icon)}</span>
+    <span class="kpi-top"><span class="kpi-ico">${ico(icon)}</span><span class="kpi-go">${ico('chev')}</span></span>
     <span class="kpi-v">${value}</span>
     <span class="kpi-l">${esc(label)}</span>
   </button>`;
 }
 
-function sparkline(days) {
+/* Gráfico de linha das ativações por dia (créditos usados). */
+function areaChart(days) {
+  const W = 640, H = 190, P = 8, top = 16, base = H - 6;
   const max = Math.max(1, ...days.map(d => d.n));
-  return `<div class="spark" role="img" aria-label="Ativações por dia nos últimos ${days.length} dias">
-    ${days.map(d => `<i style="height:${Math.max(4, Math.round(d.n / max * 100))}%" title="${d.label}: ${d.n}"></i>`).join('')}
-    <div class="spark-x"><span>${days[0].label}</span><span>${days[days.length - 1].label}</span></div>
+  const step = (W - 2 * P) / Math.max(1, days.length - 1);
+  const x = i => P + i * step, y = n => base - n / max * (base - top);
+  const pts = days.map((d, i) => [x(i), y(d.n)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = `${line} L ${x(days.length - 1).toFixed(1)} ${base} L ${x(0).toFixed(1)} ${base} Z`;
+  const mid = days[Math.floor((days.length - 1) / 2)];
+  return `<div class="chart" role="img" aria-label="Ativações por dia nos últimos ${days.length} dias">
+    <svg viewBox="0 0 ${W} ${H}">
+      <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ar0"/><stop offset="1" class="ar1"/></linearGradient></defs>
+      ${[0, 1 / 3, 2 / 3, 1].map(f => { const yy = (top + f * (base - top)).toFixed(1); return `<line class="gl" x1="0" x2="${W}" y1="${yy}" y2="${yy}"/>`; }).join('')}
+      <path class="ar" d="${area}"/><path class="ln" d="${line}"/>
+      ${pts.map((p, i) => `<g class="pt ${i === pts.length - 1 ? 'last' : ''}"><rect x="${(p[0] - step / 2).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}"><title>${days[i].label}: ${fmtC(days[i].n)}</title></rect><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5"/></g>`).join('')}
+    </svg>
+    <div class="chart-x"><span>${days[0].label}</span><span>${mid.label}</span><span>${days[days.length - 1].label}</span></div>
   </div>`;
+}
+
+/* Rosca com a situação dos aparelhos; as fatias somam o total. */
+function donut(parts, total) {
+  const R = 46, C = 2 * Math.PI * R; let off = 0;
+  const segs = parts.filter(p => p.n > 0).map(p => {
+    const len = p.n / Math.max(1, total) * C;
+    const s = `<circle class="dn ${p.c}" r="${R}" cx="60" cy="60" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;
+    off += len; return s;
+  }).join('');
+  return `<div class="donut"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="dn bg" r="${R}" cx="60" cy="60"/>${segs}</svg>
+    <div class="donut-c"><b class="num">${total}</b><small>${total === 1 ? 'aparelho' : 'aparelhos'}</small></div></div>`;
 }
 
 function dashboard() {
   const now = Date.now();
   const cs = visibleCustomers();
   const k = { total: cs.length, active: 0, soon: 0, expired: 0, blocked: 0, trial: 0 };
+  /* Fatias da rosca: cada aparelho entra em uma só. */
+  const d = { ok: 0, soon: 0, trial: 0, expired: 0, blocked: 0 };
   cs.forEach(c => {
-    const s = effStatus(c, now);
+    const s = effStatus(c, now), soon = isSoon(c, now);
     if (s === 'active') k.active++; if (s === 'trial') k.trial++;
     if (s === 'expired') k.expired++; if (s === 'blocked') k.blocked++;
-    if (isSoon(c, now)) k.soon++;
+    if (soon) k.soon++;
+    if (s === 'blocked') d.blocked++; else if (s === 'expired') d.expired++; else if (soon) d.soon++; else if (s === 'trial') d.trial++; else d.ok++;
   });
-  const days = activationsByDay(14);
-  const mes = days.reduce((a, d) => a + d.n, 0);
+  const nDays = [7, 14, 30].includes(S.dashDays) ? S.dashDays : 14;
+  const days = activationsByDay(nDays);
+  const mes = days.reduce((a, x) => a + x.n, 0);
   const subs = visibleResellers();
   const semLista = cs.filter(c => !c.playlist).length;
 
   const vencendo = cs.filter(c => isSoon(c, now)).sort((a, b) => a.expires_at - b.expires_at).slice(0, 6);
+  const ultimas = visibleLedger().slice().sort((a, b) => b.at - a.at).slice(0, 6);
+
+  const h = new Date().getHours();
+  const oi = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const primeiro = String(me()?.name || '').trim().split(/\s+/)[0] || '';
+  const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const pct = n => k.total ? Math.round(n / k.total * 100) + '%' : '0%';
+  const fatias = [
+    { c: 'ok', n: d.ok, t: 'Em dia', f: 'active' },
+    { c: 'warn', n: d.soon, t: 'Vencendo', f: 'soon' },
+    { c: 'info', n: d.trial, t: 'Em teste', f: 'trial' },
+    { c: 'bad', n: d.expired, t: 'Vencidos', f: 'expired' },
+    { c: 'mut', n: d.blocked, t: 'Bloqueados', f: 'blocked' }
+  ];
 
   return `
-  ${pageHead('Painel', `Olá, ${me()?.name || ''}. Aqui está o resumo da sua operação.`,
-    `<button class="btn primary" data-act="go" data-page="dispositivos" data-focus="f-mac">${ico('bolt')}Ativar aparelho</button>`)}
+  <section class="hero-card">
+    <div class="hero-txt">
+      <span class="hero-date">${esc(hoje)}</span>
+      <h1>${oi}${primeiro ? ', ' + esc(primeiro) : ''}</h1>
+      <p>${k.total ? `${k.active} de ${k.total} aparelho(s) ativos${k.soon ? ` · <b>${k.soon}</b> vencendo nos próximos 7 dias` : ' · ninguém vencendo esta semana'}.` : 'Você ainda não tem aparelhos. Ative o primeiro agora.'}</p>
+      <div class="hero-acts">
+        <button class="btn onhero" data-act="go" data-page="dispositivos" data-focus="f-mac">${ico('bolt')}Ativar aparelho</button>
+        <button class="btn glass" data-act="goto-filter" data-filter="soon">${ico('clock')}Ver quem está vencendo</button>
+      </div>
+    </div>
+    <button class="hero-wallet" data-act="go" data-page="creditos" title="Abrir o extrato">
+      <small>Seus créditos</small>
+      <b class="num">${isAdm() ? '∞' : fmtC(myBalance())}</b>
+      <span>${isAdm() ? 'admin emite na hora' : '12 meses = 1 crédito · 6 meses = 0,5'}</span>
+    </button>
+  </section>
 
   <div class="kpis">
     ${kpi('Aparelhos', k.total, 'tv', '', 'data-act="go" data-page="dispositivos"')}
     ${kpi('Ativos', k.active, 'check', 'ok', 'data-act="goto-filter" data-filter="active"')}
-    ${kpi('Vencendo em 7 dias', k.soon, 'clock', k.soon ? 'warn' : '', 'data-act="goto-filter" data-filter="soon"')}
-    ${kpi('Vencidos', k.expired, 'alert', k.expired ? 'bad' : '', 'data-act="goto-filter" data-filter="expired"')}
-    ${kpi('Em teste', k.trial, 'trial', '', 'data-act="goto-filter" data-filter="trial"')}
-    ${kpi('Bloqueados', k.blocked, 'lock', '', 'data-act="goto-filter" data-filter="blocked"')}
+    ${kpi('Vencendo em 7 dias', k.soon, 'clock', k.soon ? 'warn' : 'mut', 'data-act="goto-filter" data-filter="soon"')}
+    ${kpi('Vencidos', k.expired, 'alert', k.expired ? 'bad' : 'mut', 'data-act="goto-filter" data-filter="expired"')}
+    ${kpi('Em teste', k.trial, 'trial', 'mut', 'data-act="goto-filter" data-filter="trial"')}
+    ${kpi('Bloqueados', k.blocked, 'lock', 'mut', 'data-act="goto-filter" data-filter="blocked"')}
   </div>
 
-  <div class="grid-2">
+  <div class="dash-2">
     <section class="card">
-      <div class="card-head"><div><h2>Ativações</h2><div class="muted sm">Últimos 14 dias · ${fmtC(mes)} crédito(s) usados</div></div>
-        <button class="btn sm ghost" data-act="go" data-page="creditos">${ico('ledger')}Extrato</button></div>
-      ${sparkline(days)}
+      <div class="card-head"><div><h2>Ativações</h2><div class="muted sm">Créditos usados por dia</div></div>
+        <div class="seg sm" role="group" aria-label="Período do gráfico">${[7, 14, 30].map(n => `<button type="button" class="seg-b ${nDays === n ? 'on' : ''}" data-act="dash-days" data-n="${n}" aria-pressed="${nDays === n}">${n} dias</button>`).join('')}</div></div>
+      <div class="chart-sum"><b class="num">${fmtC(mes)}</b><span class="muted sm">crédito(s) nos últimos ${nDays} dias</span></div>
+      ${areaChart(days)}
     </section>
 
+    <section class="card">
+      <div class="card-head"><div><h2>Situação dos aparelhos</h2><div class="muted sm">Toque numa linha para ver a lista</div></div></div>
+      <div class="status">
+        ${donut(fatias, k.total)}
+        <div class="legend">${fatias.map(f => `<button class="leg-i ${f.c}" data-act="goto-filter" data-filter="${f.f}"><i></i><span>${f.t}</span><b>${f.n}</b><em>${pct(f.n)}</em></button>`).join('')}</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="dash-eq">
     <section class="card">
       <div class="card-head"><div><h2>Vencendo primeiro</h2><div class="muted sm">Quem precisa de renovação agora</div></div></div>
       ${vencendo.length ? `<div class="mini-list">${vencendo.map(c => `
@@ -534,6 +668,18 @@ function dashboard() {
           <button class="btn sm" data-act="renew" data-id="${c.id}" ${S.busy ? 'disabled' : ''}>${ico('repeat')}Renovar</button>
         </div>`).join('')}</div>`
       : `<div class="empty">${ico('check')}<div>Ninguém vencendo nos próximos 7 dias.</div></div>`}
+    </section>
+
+    <section class="card feed">
+      <div class="card-head"><div><h2>Últimas movimentações</h2><div class="muted sm">Créditos que entraram e saíram</div></div>
+        <button class="btn sm ghost" data-act="go" data-page="creditos">${ico('ledger')}Extrato</button></div>
+      ${ultimas.length ? `<div class="mini-list">${ultimas.map(l => `
+        <div class="mini-row">
+          <span class="feed-ico ${l.delta > 0 ? 'pos' : 'neg'}">${ico(l.delta > 0 ? 'down' : 'up')}</span>
+          <div class="feed-t"><b>${esc(descOf(l))}</b><small class="muted">${fmtDT(l.at)}</small></div>
+          <span class="delta ${l.delta > 0 ? 'pos' : 'neg'} num">${l.delta > 0 ? '+' : '−'}${fmtC(Math.abs(l.delta))}</span>
+        </div>`).join('')}</div>`
+      : `<div class="empty">${ico('ledger')}<div>Nenhuma movimentação ainda.</div></div>`}
     </section>
   </div>
 
@@ -1088,6 +1234,7 @@ function ajustesView() {
       <div class="kv"><span>Revendedores abaixo</span><b class="num">${visibleResellers().length}</b></div>
       <div class="kv"><span>Dados atualizados</span><b>${S.loadedAt ? fmtDT(S.loadedAt) : '—'}</b></div>
       <div class="kv look"><span>Aparência do painel</span>${themeSeg()}</div>
+      <div class="kv look"><span>Cor do painel</span>${accentDots()}</div>
       <div class="form-foot">
         <button class="btn ghost" data-act="reload">${ico('refresh')}Atualizar agora</button>
         <button class="btn ghost bad" data-act="logout">${ico('out')}Sair do painel</button>
@@ -1408,6 +1555,10 @@ const ACTIONS = {
   refresh() { return loadAll(); },
   'theme-toggle'() { setTheme(themeNow() === 'light' ? 'dark' : 'light'); render(); },
   'theme-set'(el) { setTheme(el.dataset.t); render(); },
+  'accent-set'(el) { setAccent(el.dataset.c); render(); },
+  'dash-days'(el) { S.dashDays = +el.dataset.n; render(); },
+  /* Busca do topo: leva para Aparelhos já com o texto na busca da lista. */
+  gsearch() { S.q = S.gq.trim(); S.gq = ''; S.cfilter = 'all'; S.cLimit = 100; goPage('dispositivos'); document.getElementById('c-list-anchor')?.scrollIntoView({ block: 'start' }); },
   reload() { return loadAll(); },
   async logout() { await sb.auth.signOut(); },
 
@@ -1697,6 +1848,7 @@ const maskKey = v => v.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 12).repl
 
 document.addEventListener('input', ev => {
   const t = ev.target;
+  if (t.dataset.gq !== undefined) { S.gq = t.value; return; }
   if (t.dataset.login) { S.login[t.dataset.login] = t.value; return; }
 
   if (t.dataset.field) {
@@ -1754,6 +1906,11 @@ document.addEventListener('change', ev => {
 });
 
 document.addEventListener('keydown', ev => {
+  const kt = ev.target;
+  if (ev.key === 'Enter' && kt?.dataset?.gq !== undefined) { ev.preventDefault(); if (S.gq.trim()) ACTIONS.gsearch(); return; }
+  if (ev.key === '/' && !S.modal && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(kt?.tagName || '')) {
+    const g = document.getElementById('f-gq'); if (g && g.offsetParent) { ev.preventDefault(); g.focus(); return; }
+  }
   if (ev.key === 'Escape') {
     if (S.modal) return ACTIONS.close();
     if (S.nav) { S.nav = false; render(); }

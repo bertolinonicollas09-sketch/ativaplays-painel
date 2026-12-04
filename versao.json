@@ -1,7 +1,7 @@
 {
-  "build": 371,
-  "version": "3.7.1",
+  "build": 373,
+  "version": "3.7.3",
   "apk": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.exe",
-  "notes": "Conteudo adulto trancado com PIN seu (libera por tempo ou de vez por perfil), 4K sem trocar a qualidade a toa, telinha dos canais selecionavel (OK abre em tela cheia), perfis com visual novo, so um perfil infantil e senha opcional em qualquer perfil."
+  "notes": "4K na TV Samsung com o player da própria TV (filmes que não abriam agora abrem), troca de áudio e legenda no player da TV, banner novo na ficha dos filmes e séries e fundo novo na tela de perfis."
 }

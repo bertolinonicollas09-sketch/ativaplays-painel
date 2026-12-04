@@ -1,7 +1,7 @@
 {
-  "build": 373,
-  "version": "3.7.3",
+  "build": 380,
+  "version": "3.8.0",
   "apk": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.exe",
-  "notes": "4K na TV Samsung com o player da própria TV (filmes que não abriam agora abrem), troca de áudio e legenda no player da TV, banner novo na ficha dos filmes e séries e fundo novo na tela de perfis."
+  "notes": "Novidades nas TVs e TV Box: um cartão por filme (4K, Full HD, dublado ou legendado se escolhe dentro dele), nomes arrumados, sagas em ordem, episódios organizados, aviso de episódio novo, fileira Chegou esta semana, selo LEG nos legendados e avatares desenhados nos perfis. Correção: as pastas trocam na hora quando a lista muda."
 }

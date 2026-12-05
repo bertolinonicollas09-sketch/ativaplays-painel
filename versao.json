@@ -1,7 +1,7 @@
 {
-  "build": 380,
-  "version": "3.8.0",
+  "build": 390,
+  "version": "3.9.0",
   "apk": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.exe",
-  "notes": "Novidades nas TVs e TV Box: um cartão por filme (4K, Full HD, dublado ou legendado se escolhe dentro dele), nomes arrumados, sagas em ordem, episódios organizados, aviso de episódio novo, fileira Chegou esta semana, selo LEG nos legendados e avatares desenhados nos perfis. Correção: as pastas trocam na hora quando a lista muda."
+  "notes": "Agora também no celular, tablet e computador: um cartão por filme (4K, Full HD, dublado ou legendado se escolhe dentro dele), nomes arrumados, sagas em ordem, episódios organizados, aviso de episódio novo, fileira Chegou esta semana, selo LEG nos legendados e avatares desenhados nos perfis. Correção no controle dos pais: série de pasta trancada com PIN agora pede o PIN. Nas TVs e na TV Box nada muda: elas já tinham tudo isso."
 }

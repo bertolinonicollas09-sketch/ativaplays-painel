@@ -1,7 +1,10 @@
 {
-  "build": 392,
-  "version": "3.9.2",
-  "apk": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
+  "build": 393,
+  "version": "3.9.3",
+  "apk": "",
+  "apk2": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.exe",
-  "notes": "Na TV Box e na Android TV, a tela agora aparece inteira mesmo nas TVs que cortam as bordas da imagem: o menu e o topo ganharam uma margem. Se ainda cortar, ou se sobrar espaço, ajuste em Ajustes > Apresentação > Margem da tela. Nas TVs Samsung chegou a aba \"TV aberta\", com os canais da antena. No celular, tablet e computador nada muda."
+  "apk_sha256": "59f70594b7d2cfeb5e1d80b419c736c96be87c7cab70517cd1e75ffa80f3a62d",
+  "pc_sha256": "8c0b93b2f4af8c90e0c2cb8fa5340325e3f4ba8a12eb7e427da2a5d9b3bbeda7",
+  "notes": "Botão de atualizar consertado: da 3.9.3 em diante o app baixa e instala a versão nova sozinho. SÓ DESTA VEZ, no celular, tablet e TV Box: o botão desta versão antiga não consegue instalar. Abra is.gd/ativaplays no navegador (na TV Box, pelo app Downloader), baixe e instale por cima; a ativação continua. No computador: o botão baixa o instalador; abra o arquivo baixado."
 }

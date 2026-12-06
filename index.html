@@ -14,7 +14,7 @@
 <script>/* tema e cor antes de desenhar, para a tela não piscar */
 (function(){try{var v=localStorage.getItem('ativa.theme');if(v!=='light'&&v!=='dark'){v=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',v);var c=localStorage.getItem('ativa.painel.cor');if(c==='azul'||c==='esmeralda'||c==='laranja'||c==='rosa'){document.documentElement.setAttribute('data-accent',c);}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="app"></div>
@@ -23,6 +23,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

@@ -1086,7 +1086,9 @@ thead th { background: transparent; font-family: var(--font-mono); font-weight: 
 .lc-on i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
 .auth6 .login-card h2 { font-family: var(--font-display); font-stretch: 125%; font-variation-settings: "wdth" 125; font-weight: 800; text-transform: uppercase; letter-spacing: -.03em; font-size: 30px; line-height: 1; margin-bottom: 18px; }
 .auth6 form { display: grid; gap: 14px; }
-.auth6 .login-card form .btn { width: 100% !important; margin-top: 4px; }
+.auth6 .login-card form { grid-template-columns: minmax(0, 1fr); }
+.auth6 .login-card form > * { grid-column: 1 / -1; }
+.auth6 .login-card form .btn { width: 100%; margin-top: 4px; }
 .lc-foot { margin: 16px 0 0 !important; text-align: center; }
 .auth-foot { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 32px calc(18px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); font-size: 11px; color: var(--faint); letter-spacing: .04em; }
 

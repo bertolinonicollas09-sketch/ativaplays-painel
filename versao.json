@@ -1,10 +1,10 @@
 {
-  "build": 393,
-  "version": "3.9.3",
+  "build": 394,
+  "version": "3.9.4",
   "apk": "",
   "apk2": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.exe",
-  "apk_sha256": "59f70594b7d2cfeb5e1d80b419c736c96be87c7cab70517cd1e75ffa80f3a62d",
-  "pc_sha256": "8c0b93b2f4af8c90e0c2cb8fa5340325e3f4ba8a12eb7e427da2a5d9b3bbeda7",
-  "notes": "Botão de atualizar consertado: da 3.9.3 em diante o app baixa e instala a versão nova sozinho. SÓ DESTA VEZ, no celular, tablet e TV Box: o botão desta versão antiga não consegue instalar. Abra is.gd/ativaplays no navegador (na TV Box, pelo app Downloader), baixe e instale por cima; a ativação continua. No computador: o botão baixa o instalador; abra o arquivo baixado."
+  "apk_sha256": "ff373b675492c9d76a09b32ac993e408ac7f0d78b4e2597b83cbc752476b1667",
+  "pc_sha256": "ed066c8d356a038449464cab5693e3120917a29d4d55accae54b4471c9695cbd",
+  "notes": "Listas de mais servidores passam a funcionar nas TVs e TV Box: quando o servidor da lista recusa a conexão pela nuvem, o app busca direto nele. Sumiu o ponto parado no meio da tela da TV. Quem ainda está na 3.9.2 ou anterior, no celular, tablet ou TV Box: abra is.gd/ativaplays no navegador (na TV Box, pelo app Downloader), baixe e instale por cima; a ativação continua."
 }

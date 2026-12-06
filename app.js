@@ -18,6 +18,7 @@ const sb = (CONFIGURED && window.supabase)
 
 /* ---------- Utilidades ---------- */
 const ICON = {
+  arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
   chev: '<path d="m9 6 6 6-6 6"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
@@ -392,31 +393,33 @@ function configHelp() {
 
 function loginView() {
   const l = S.login;
-  return `<div class="auth">${themeBtn('theme-fab')}
-    <aside class="auth-art">
-      <div class="brand"><span class="logo">${ico('play')}</span><span>Ativa<b>Plays</b></span></div>
-      <div class="auth-msg">
-        <h1>O painel do revendedor.</h1>
-        <p>Ative aparelhos, cadastre listas e acompanhe seus créditos em um só lugar.</p>
+  return `<div class="auth auth6">
+    <div class="bg6" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="dots"></i></div>
+    <header class="auth-top">${brand()}${themeBtn('theme-fab')}</header>
+    <div class="auth-grid">
+      <section class="auth-msg">
+        <div class="eyebrow"><b>00</b><i></i><span>Painel do revendedor</span></div>
+        <h1>Ative. <br>Renove. <br><em>Venda mais.</em></h1>
+        <p>Aparelhos, listas e créditos num só lugar, com extrato de tudo o que entra e sai.</p>
         <ul>
-          <li>${ico('bolt')}Ativação pelo MAC do aparelho</li>
-          <li>${ico('users')}Sub-revendedores com créditos próprios</li>
-          <li>${ico('ledger')}Extrato de tudo o que entra e sai</li>
+          <li>${ico('check')}Ativação pelo MAC do aparelho</li>
+          <li>${ico('check')}Sub-revendedores com créditos próprios</li>
+          <li>${ico('check')}Extrato de tudo o que entra e sai</li>
         </ul>
-      </div>
-      <small>AtivaPlays · Painel</small>
-    </aside>
-    <main class="auth-form"><div class="login-card">
-      <h2>Entrar</h2>
-      <p class="sub">Use o e-mail e a senha do seu acesso de Admin ou Revendedor.</p>
-      <form id="login-form" novalidate>
-        <div class="f"><label for="l-email">E-mail</label><input class="in" id="l-email" data-login="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(l.email)}" required></div>
-        <div class="f"><label for="l-pass">Senha</label><input class="in" id="l-pass" data-login="pass" type="password" autocomplete="current-password" value="${esc(l.pass)}" required></div>
-        ${l.err ? `<div class="banner err" role="alert">${ico('alert')}<div>${esc(l.err)}</div></div>` : ''}
-        <button type="submit" class="btn primary" ${l.busy ? 'disabled' : ''}>${l.busy ? spin + 'Entrando…' : 'Entrar'}</button>
-      </form>
-      <p class="hint" style="margin:16px 0 0">Esqueceu a senha ou precisa de ajuda? Chame o suporte no WhatsApp: <a href="${waLink('Olá! Preciso de ajuda para entrar no painel AtivaPlays.')}" target="_blank" rel="noopener">${SUPORTE_TXT}</a>.</p>
-    </div></main>
+      </section>
+      <main class="auth-form"><div class="login-card">
+        <div class="lc-head mono"><span>Acesso · admin ou revendedor</span><span class="lc-on"><i></i>online</span></div>
+        <h2>Entrar</h2>
+        <form id="login-form" novalidate>
+          <div class="f"><label for="l-email">E-mail</label><input class="in" id="l-email" data-login="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" placeholder="voce@exemplo.com" value="${esc(l.email)}" required></div>
+          <div class="f"><label for="l-pass">Senha</label><input class="in" id="l-pass" data-login="pass" type="password" autocomplete="current-password" placeholder="Sua senha" value="${esc(l.pass)}" required></div>
+          ${l.err ? `<div class="banner err" role="alert">${ico('alert')}<div>${esc(l.err)}</div></div>` : ''}
+          <button type="submit" class="btn primary lg" ${l.busy ? 'disabled' : ''}>${l.busy ? spin + 'Entrando…' : 'Entrar' + ico('arrow')}</button>
+        </form>
+        <p class="hint lc-foot">Esqueceu a senha ou precisa de ajuda? Chame o suporte no WhatsApp: <a href="${waLink('Olá! Preciso de ajuda para entrar no painel AtivaPlays.')}" target="_blank" rel="noopener">${SUPORTE_TXT}</a>.</p>
+      </div></main>
+    </div>
+    <footer class="auth-foot mono"><span>AtivaPlays · Painel</span><span>Acesso só para revendedores cadastrados</span></footer>
   </div>`;
 }
 
@@ -441,7 +444,7 @@ function pill(c) {
   return s === 'trial' ? `<span class="pill trial">Teste</span>` : `<span class="pill active">Ativo</span>`;
 }
 const spin = `<span class="spinner" aria-hidden="true"></span>`;
-const brand = (size = '') => `<span class="brand ${size}"><span class="logo">${ico('play')}</span><span class="wordmark">Ativa<b>Plays</b></span></span>`;
+const brand = (size = '') => `<span class="brand ${size}"><span class="logo">${ico('play')}</span><span class="wordmark">ativa<b>plays</b></span></span>`;
 
 /* ---------- Moldura ---------- */
 function sidebar() {
@@ -480,13 +483,18 @@ function sidebar() {
 const soonCount = () => visibleCustomers().filter(c => isSoon(c)).length;
 
 function topbar() {
-  const p = pageOf(S.route);
+  const r = S.route;
   const saldo = myBalance();
-  return `<header class="top">
-    <button class="icon-btn only-mobile" data-act="nav-open" aria-label="Abrir menu">${ico('menu')}</button>
-    <div class="crumb"><b>${esc(p.label)}</b></div>
-    <div class="gsearch">${ico('search')}<input id="f-gq" data-gq placeholder="Buscar aparelho por MAC, nome ou servidor" value="${esc(S.gq)}" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Buscar aparelho"><kbd>/</kbd></div>
+  const links = ['painel', 'dispositivos', 'revendedores', 'creditos', 'playlists', 'ferramentas', 'diretriz', 'suporte'];
+  const nome = id => id === 'diretriz' ? 'Como revender' : pageOf(id).label;
+  return `<header class="top nav6">
+    <button class="icon-btn menu-b" data-act="nav-open" aria-label="Abrir menu">${ico('menu')}</button>
+    <button class="nav6-brand" data-act="go" data-page="painel" aria-label="Ir para o painel">${brand()}</button>
+    <nav class="nav6-links" aria-label="Páginas">
+      ${links.map(id => `<button class="nav6-l ${r === id ? 'sel' : ''}" data-act="go" data-page="${id}" ${r === id ? 'aria-current="page"' : ''}>${esc(nome(id))}${id === 'dispositivos' && soonCount() ? `<em class="dot-badge">${soonCount()}</em>` : ''}</button>`).join('')}
+    </nav>
     <div class="top-actions">
+      <div class="gsearch">${ico('search')}<input id="f-gq" data-gq placeholder="Buscar aparelho" value="${esc(S.gq)}" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Buscar aparelho por MAC, nome ou servidor"><kbd>/</kbd></div>
       <button class="icon-btn only-mobile" data-act="go" data-page="dispositivos" data-focus="f-q" title="Buscar aparelho" aria-label="Buscar aparelho">${ico('search')}</button>
       <button class="wallet" data-act="go" data-page="creditos" title="Seus créditos">
         ${ico('coin')}<b>${isAdm() ? '∞' : fmtC(saldo)}</b>
@@ -495,7 +503,8 @@ function topbar() {
       <button class="icon-btn" data-act="refresh" title="Atualizar dados" aria-label="Atualizar dados" ${S.loading ? 'disabled' : ''}>
         ${S.loading ? spin : ico('refresh')}
       </button>
-      <button class="top-av" data-act="go" data-page="ajustes" title="Sua conta" aria-label="Sua conta">${esc(initials(me()?.name))}</button>
+      <button class="top-av" data-act="go" data-page="ajustes" title="Sua conta e ajustes" aria-label="Sua conta e ajustes">${esc(initials(me()?.name))}</button>
+      <button class="btn primary nav6-cta" data-act="go" data-page="dispositivos" data-focus="f-mac">Ativar aparelho${ico('arrow')}</button>
     </div>
   </header>`;
 }
@@ -516,30 +525,56 @@ function bottomNav() {
 function shell(body) {
   return `${sidebar()}
   <div class="scrim ${S.nav ? 'on' : ''}" data-act="nav-close"></div>
+  <div class="bg6" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="dots"></i></div>
   <div class="main">
     ${topbar()}
-    <main class="page">
+    <main class="page r-${esc(S.route)}">
       ${S.loadError ? `<div class="banner err" role="alert">${ico('alert')}<div><b>Não foi possível atualizar os dados.</b><div class="muted" style="font-size:12px">${esc(S.loadError)}</div></div></div>` : ''}
       ${body}
     </main>
+    ${footer6()}
   </div>
   ${bottomNav()}`;
 }
 
+/* Rodapé: marca, atalhos e a linha de suporte. */
+function footer6() {
+  const col = (titulo, ids) => `<div class="ft-col"><b>${titulo}</b>${ids.map(id => `<button data-act="go" data-page="${id}">${esc(id === 'diretriz' ? 'Como revender' : pageOf(id).label)}</button>`).join('')}</div>`;
+  return `<footer class="foot6">
+    <div class="ft-top">
+      <div class="ft-brand">${brand()}<p>Painel de ativação para revendedores AtivaPlays: aparelhos, listas, créditos e sub-revendedores.</p>
+        <a class="mono" href="${waLink('Olá! Preciso de ajuda com o painel AtivaPlays.')}" target="_blank" rel="noopener">WhatsApp ${SUPORTE_TXT}</a></div>
+      ${col('Operação', ['dispositivos', 'playlists', 'ferramentas'])}
+      ${col('Negócio', ['creditos', 'revendedores', 'diretriz'])}
+      ${col('Conta', ['ajustes', 'suporte', 'painel'])}
+    </div>
+    <div class="ft-bot mono"><span>AtivaPlays · Painel</span><span>${isAdm() ? 'Administrador' : 'Revendedor'} · ${esc(me()?.email || '')}</span><span>© ${new Date().getFullYear()} AtivaPlays</span></div>
+  </footer>`;
+}
+
 /* Cabeçalho de página: título, explicação curta e botões de ação. */
 function pageHead(title, sub, actions = '') {
+  const ids = PAGES.flatMap(g => g.items).map(p => p.id);
+  const n = String(Math.max(1, ids.indexOf(S.route) + 1)).padStart(2, '0');
   return `<div class="page-head">
-    <div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
-    ${actions ? `<div class="page-actions">${actions}</div>` : ''}
+    <div class="ph-l"><div class="eyebrow"><b>${n}</b><i></i><span>${esc(pageOf(S.route).label)}</span></div>
+      <h1>${esc(title)}<em>.</em></h1></div>
+    <div class="ph-r">${sub ? `<p>${esc(sub)}</p>` : ''}
+    ${actions ? `<div class="page-actions">${actions}</div>` : ''}</div>
   </div>`;
+}
+
+/* Titulo de secao dentro de uma pagina (mesmo desenho do cabecalho, menor). */
+function secHead(n, label, title, sub) {
+  return `<div class="sec-head"><div><div class="eyebrow"><b>${n}</b><i></i><span>${esc(label)}</span></div><h2>${title}</h2></div>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
 }
 
 /* ---------- Painel (visão geral) ---------- */
 function kpi(label, value, icon, tone = '', action = '') {
   return `<button class="kpi ${tone}" ${action}>
-    <span class="kpi-top"><span class="kpi-ico">${ico(icon)}</span><span class="kpi-go">${ico('chev')}</span></span>
+    <span class="kpi-top"><span class="kpi-l">${esc(label)}</span><span class="kpi-ico">${ico(icon)}</span></span>
     <span class="kpi-v">${value}</span>
-    <span class="kpi-l">${esc(label)}</span>
+    <span class="kpi-go">Ver lista${ico('arrow')}</span>
   </button>`;
 }
 
@@ -612,23 +647,35 @@ function dashboard() {
   ];
 
   return `
-  <section class="hero-card">
-    <div class="hero-txt">
-      <span class="hero-date">${esc(hoje)}</span>
-      <h1>${oi}${primeiro ? ', ' + esc(primeiro) : ''}</h1>
+  <section class="hx">
+    <div class="hx-orb" aria-hidden="true"><i></i></div>
+    <button class="hx-card hx-a" data-act="goto-filter" data-filter="active" title="Ver aparelhos em dia">
+      <small class="mono">Em dia agora</small>
+      <span class="hx-ring" style="--p:${k.total ? Math.round(d.ok / k.total * 100) : 0}"><b class="num">${k.total ? Math.round(d.ok / k.total * 100) : 0}<i>%</i></b></span>
+      <span class="hx-sub">${d.ok} de ${k.total} aparelho(s)</span>
+    </button>
+    <button class="hx-card hx-b" data-act="go" data-page="creditos" title="Abrir o extrato">
+      <small class="mono">Seus créditos</small>
+      <b class="num hx-big">${isAdm() ? '∞' : fmtC(myBalance())}</b>
+      <span class="hx-sub">${isAdm() ? 'admin emite na hora' : '12 meses = 1 · 6 meses = 0,5'}</span>
+    </button>
+    <button class="hx-card hx-c" data-act="goto-filter" data-filter="soon" title="Ver quem está vencendo">
+      <small class="mono">Vencendo em 7 dias</small>
+      <b class="num hx-big">${k.soon}</b>
+      <span class="hx-sub">${k.soon ? 'renove antes de vencer' : 'ninguém esta semana'}</span>
+    </button>
+    <div class="hx-txt">
+      <span class="eyebrow hx-date"><span>${esc(hoje)}</span><i></i><span class="hx-d2">painel ativaplays</span></span>
+      <h1><span>${oi},</span><span class="hx-name">${primeiro ? esc(primeiro) : 'revendedor'}.</span></h1>
       <p>${k.total ? `${k.active} de ${k.total} aparelho(s) ativos${k.soon ? ` · <b>${k.soon}</b> vencendo nos próximos 7 dias` : ' · ninguém vencendo esta semana'}.` : 'Você ainda não tem aparelhos. Ative o primeiro agora.'}</p>
       <div class="hero-acts">
-        <button class="btn onhero" data-act="go" data-page="dispositivos" data-focus="f-mac">${ico('bolt')}Ativar aparelho</button>
-        <button class="btn glass" data-act="goto-filter" data-filter="soon">${ico('clock')}Ver quem está vencendo</button>
+        <button class="btn primary lg" data-act="go" data-page="dispositivos" data-focus="f-mac">Ativar aparelho${ico('arrow')}</button>
+        <button class="btn lg" data-act="goto-filter" data-filter="soon">${ico('clock')}Ver quem está vencendo</button>
       </div>
     </div>
-    <button class="hero-wallet" data-act="go" data-page="creditos" title="Abrir o extrato">
-      <small>Seus créditos</small>
-      <b class="num">${isAdm() ? '∞' : fmtC(myBalance())}</b>
-      <span>${isAdm() ? 'admin emite na hora' : '12 meses = 1 crédito · 6 meses = 0,5'}</span>
-    </button>
   </section>
 
+  <div class="strip6"><span class="mono">Seus aparelhos agora</span></div>
   <div class="kpis">
     ${kpi('Aparelhos', k.total, 'tv', '', 'data-act="go" data-page="dispositivos"')}
     ${kpi('Ativos', k.active, 'check', 'ok', 'data-act="goto-filter" data-filter="active"')}
@@ -638,6 +685,7 @@ function dashboard() {
     ${kpi('Bloqueados', k.blocked, 'lock', 'mut', 'data-act="goto-filter" data-filter="blocked"')}
   </div>
 
+  ${secHead('01', 'Visão geral', 'Seu negócio <br>em tempo real.', 'Ativações por dia, a situação de cada aparelho e quem precisa de renovação. Toque em qualquer número para abrir a lista.')}
   <div class="dash-2">
     <section class="card">
       <div class="card-head"><div><h2>Ativações</h2><div class="muted sm">Créditos usados por dia</div></div>
@@ -683,6 +731,7 @@ function dashboard() {
     </section>
   </div>
 
+  ${secHead('02', 'Sua operação', 'Tudo o que <br>gira com você.', 'Revendedores da sua árvore, listas cadastradas e o saldo da carteira.')}
   <div class="grid-3">
     <section class="card tight">
       <div class="card-head"><h2>Revendedores</h2></div>

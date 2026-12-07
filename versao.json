@@ -1,10 +1,10 @@
 {
-  "build": 394,
-  "version": "3.9.4",
+  "build": 395,
+  "version": "3.9.5",
   "apk": "",
   "apk2": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.exe",
-  "apk_sha256": "ff373b675492c9d76a09b32ac993e408ac7f0d78b4e2597b83cbc752476b1667",
-  "pc_sha256": "ed066c8d356a038449464cab5693e3120917a29d4d55accae54b4471c9695cbd",
-  "notes": "Listas de mais servidores passam a funcionar nas TVs e TV Box: quando o servidor da lista recusa a conexão pela nuvem, o app busca direto nele. Sumiu o ponto parado no meio da tela da TV. Quem ainda está na 3.9.2 ou anterior, no celular, tablet ou TV Box: abra is.gd/ativaplays no navegador (na TV Box, pelo app Downloader), baixe e instale por cima; a ativação continua."
+  "apk_sha256": "f4af2300389e7af3d06c1b03b6945a82e29436e6096b0e630bb7c5b97d74c00f",
+  "pc_sha256": "05391fdacd444661b24cd385c75c00b628094c089501fab351642d530ad563a5",
+  "notes": "Ícone e capa novos com o mascote roxo, no mesmo estilo do site e do painel. Na Samsung, sumiu o risquinho no meio do filme. Quem ainda está na 3.9.2 ou anterior, no celular, tablet ou TV Box: abra is.gd/ativaplays no navegador (na TV Box, pelo app Downloader), baixe e instale por cima; a ativação continua."
 }

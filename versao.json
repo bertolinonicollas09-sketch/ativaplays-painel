@@ -1,10 +1,10 @@
 {
-  "build": 395,
-  "version": "3.9.5",
+  "build": 396,
+  "version": "3.9.6",
   "apk": "",
   "apk2": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.exe",
-  "apk_sha256": "f4af2300389e7af3d06c1b03b6945a82e29436e6096b0e630bb7c5b97d74c00f",
-  "pc_sha256": "05391fdacd444661b24cd385c75c00b628094c089501fab351642d530ad563a5",
-  "notes": "Ícone e capa novos com o mascote roxo, no mesmo estilo do site e do painel. Na Samsung, sumiu o risquinho no meio do filme. Quem ainda está na 3.9.2 ou anterior, no celular, tablet ou TV Box: abra is.gd/ativaplays no navegador (na TV Box, pelo app Downloader), baixe e instale por cima; a ativação continua."
+  "apk_sha256": "a8b9a70cc7296a97591730291b6d1a1ba6852c310b98acde397dd9f00bcb68fe",
+  "pc_sha256": "44df5d67f6092927ef19b358c6e203f98b855d28bea1eaa11b72620ab781b53e",
+  "notes": "Canais ao vivo: o app não fica mais reconectando à toa com o canal funcionando, e não aparece mais \"a transmissão foi interrompida\" com a imagem rodando. Se o canal cair de verdade, ele continua reconectando sozinho. Quem ainda está na 3.9.2 ou anterior, no celular, tablet ou TV Box: abra is.gd/ativaplays no navegador (na TV Box, pelo app Downloader), baixe e instale por cima; a ativação continua."
 }

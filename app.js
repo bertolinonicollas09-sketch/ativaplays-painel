@@ -140,7 +140,71 @@ function addMonths(ms, n) {
 const MAC_RE = /^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/;
 const URL_RE = /^https?:\/\/[^\s/$.?#][^\s]*$/i;
 /* Completa o http:// quando o revendedor cola só "servidor.com:8880". */
-const withHttp = u => { u = String(u || '').trim(); return u && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u) ? 'http://' + u : u; };
+/* Link colado do WhatsApp (3.9.7): tira caracteres invisíveis, a formatação em
+   volta (*negrito* _itálico_ ~riscado~ `mono`), espaços e quebras no meio. */
+const LINK_INVIS = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD]/g;
+function cleanLink(u) {
+  let t = String(u || '').replace(LINK_INVIS, '').replace(/\u00A0/g, ' ').trim();
+  const pairs = { '*': '*', '_': '_', '~': '~', '`': '`', '"': '"', "'": "'", '<': '>', '(': ')', '[': ']' };
+  let ch = true;
+  while (ch && t.length >= 2) {
+    ch = false;
+    const cl = pairs[t[0]];
+    if (cl && t.endsWith(cl)) { t = t.slice(1, -1).trim(); ch = true; }
+  }
+  return t.replace(/^[*~`]+/, '').replace(/[*~`]+$/, '').replace(/\s+/g, '');
+}
+const withHttp = u => { u = cleanLink(u); return u && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u) ? 'http://' + u : u; };
+/* Não é lista: portal de STB/MAG ou código de outro aplicativo. */
+function notAList(raw) {
+  const t = cleanLink(raw), l = t.toLowerCase();
+  if (!t) return '';
+  if (/stalker_portal|\/portal\.php|\/c\/?$|\/server\/load\.php|\bmag\s?\d{3}\b/.test(l)) {
+    return 'Isso é um portal de STB/MAG (funciona com o MAC do aparelho), não uma lista. Peça ao fornecedor o link M3U ou o DNS com usuário e senha.';
+  }
+  if (!/[.\/:]/.test(t) && /^[A-Za-z0-9-]{3,24}$/.test(t)) {
+    return 'Isso parece um código de outro aplicativo (Lotus, Purple, Ultra Player…), não uma lista. Peça ao fornecedor o link M3U ou o DNS com usuário e senha.';
+  }
+  return '';
+}
+/* "Colar mensagem do revendedor": acha usuário, senha, DNS e links no texto. */
+function parseResellerMsg(text) {
+  // Tira as marcas do WhatsApp coladas nas palavras (*x* _x_ ~x~).
+  const t = String(text || '').replace(LINK_INVIS, '').replace(/\u00A0/g, ' ')
+    .replace(/(^|\s)[*_~`]+/g, '$1').replace(/[*_~`]+(?=\s|$)/gm, '');
+  const field = (names) => {
+    for (const n of names) {
+      const m = new RegExp('(?:^|[\\s*_~|•>-])' + n + '[*_~]*\\s*[:=][\\s*_~`"\']*([^\\s*~`"\']+)', 'im').exec(t);
+      if (m) return m[1].trim();
+    }
+    return '';
+  };
+  const links = [], dns = [];
+  const re = /(?:https?:\/\/|\b(?=[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?(?:\/|\s|$)))[^\s*`"'<>]+/gi;
+  let m;
+  while ((m = re.exec(t))) {
+    const raw = m[0].replace(/[.,;:!?)\]]+$/, '');
+    if (raw.indexOf('.') < 0) continue;
+    let x; try { x = new URL(withHttp(raw)); } catch { continue; }
+    if (x.pathname.length > 1 || x.search) { if (!links.includes(x.href)) links.push(withHttp(raw)); }
+    else { const b = x.protocol + '//' + x.host; if (!dns.includes(b)) dns.push(b); }
+  }
+  let user = field(['usu[aá]rio', 'user(?:name)?', 'login']);
+  let pass = field(['senha', 'pass(?:word)?', 'pwd']);
+  if (!user || !pass) {
+    for (const l of links) {
+      let x; try { x = new URL(l); } catch { continue; }
+      const qu = x.searchParams.get('username'), qp = x.searchParams.get('password');
+      const seg = x.pathname.split('/').filter(Boolean);
+      if (qu && qp) { user = user || qu; pass = pass || qp; }
+      else if (seg.length >= 3 && /^(m3u[\w-]*|ss[\w-]*|ts|hs|hls|smart\w*|p)$/i.test(seg[0])) { user = user || decodeURIComponent(seg[1]); pass = pass || decodeURIComponent(seg[2]); }
+      else continue;
+      const b = x.protocol + '//' + x.host; if (!dns.includes(b)) dns.unshift(b);
+      break;
+    }
+  }
+  return { user, pass, dns, links };
+}
 const normMac = s => String(s || '').trim().toUpperCase().replace(/-/g, ':');
 const normKey = s => String(s || '').trim().toLowerCase().replace(/[-\s]/g, '');
 const groupKey = k => normKey(k).toUpperCase().replace(/(.{4})(?=.)/g, '$1-');
@@ -1375,6 +1439,9 @@ const mBtn = (label, iconName) => S.mf.busy ? `${spin}Aguarde…` : `${ico(iconN
 /* Campos da lista dentro de um modal (usam data-mf, não data-field). */
 function plFieldsModal(f) {
   return `
+  <div class="f"><button type="button" class="link" data-act="mf-paste">${ico('copy')}Colar mensagem do revendedor</button>
+    ${f.paste !== undefined ? `<textarea class="in" id="m-paste" data-mf="paste" rows="5" placeholder="Cole aqui a mensagem inteira (usuário, senha, DNS, links)">${esc(f.paste || '')}</textarea>
+    <div class="row-acts"><button type="button" class="btn sm" data-act="mf-fill">${ico('check')}Preencher</button></div>` : ''}</div>
   <div class="seg wide" role="group" aria-label="Tipo de lista">
     <button type="button" class="seg-b ${f.kind === 'xtream' ? 'on' : ''}" data-act="pl-kind" data-kind="xtream" data-where="m">Painel (Xtream)</button>
     <button type="button" class="seg-b ${f.kind === 'm3u' ? 'on' : ''}" data-act="pl-kind" data-kind="m3u" data-where="m">Link M3U</button>
@@ -1382,7 +1449,10 @@ function plFieldsModal(f) {
   ${f.kind === 'm3u' ? `
     <div class="f"><label for="m-m3u">Link da lista (.m3u / .m3u8)</label>
       <input class="in mono" id="m-m3u" data-mf="m3u" value="${esc(f.m3u)}" placeholder="http://servidor.com/get.php?username=joao&password=1234&type=m3u_plus" autocapitalize="off" spellcheck="false">
-      <span class="hint">Cole o link inteiro. O app baixa a lista direto desse endereço.</span></div>
+      <span class="hint">Cole o link inteiro (pode vir do WhatsApp). Se o link trouxer usuário e senha, o app usa o modo rápido do painel.</span></div>
+    <div class="f"><label for="m-dns">DNS reserva (opcional)</label>
+      <textarea class="in mono" id="m-dns" data-mf="dns" rows="3" placeholder="reserva1.seuservidor.com:8880&#10;reserva2.seuservidor.com:8880" autocapitalize="off" spellcheck="false">${esc(f.dns || '')}</textarea>
+      <span class="hint">Um por linha. Se o endereço do link cair, o app tenta estes (mesmo usuário e senha).</span></div>
   ` : `
     <div class="f"><label for="m-url">Endereço do painel</label>
       <input class="in mono" id="m-url" data-mf="url" value="${esc(f.url)}" placeholder="http://servidor.com:8080" autocapitalize="off" spellcheck="false">
@@ -1393,7 +1463,7 @@ function plFieldsModal(f) {
       <div class="pw"><input class="in mono" id="m-pass" data-mf="pass" type="${f.show ? 'text' : 'password'}" value="${esc(f.pass)}" style="padding-right:78px" autocapitalize="off" spellcheck="false">
       <button type="button" class="link" data-act="mf-toggle">${f.show ? 'Ocultar' : 'Mostrar'}</button></div></div>
     <div class="f"><label for="m-dns">DNS reserva (opcional)</label>
-      <textarea class="in mono" id="m-dns" data-mf="dns" rows="4" placeholder="clubedalive.org:8880&#10;lukstv.online:8880" autocapitalize="off" spellcheck="false">${esc(f.dns || '')}</textarea>
+      <textarea class="in mono" id="m-dns" data-mf="dns" rows="4" placeholder="reserva1.seuservidor.com:8880&#10;reserva2.seuservidor.com:8880" autocapitalize="off" spellcheck="false">${esc(f.dns || '')}</textarea>
       <span class="hint">Um por linha. Se o endereço principal cair, o app tenta estes sozinho (mesmo usuário e senha).</span></div>
   `}`;
 }
@@ -1564,6 +1634,7 @@ function activationBody(form, requestId) {
   if (!MAC_RE.test(normMac(form.mac))) throw new AppError('Endereço MAC inválido. Use o formato A4:5E:60:C8:1F:2B.', 'INVALID_INPUT');
   if (!/^[0-9a-f]{12}$/.test(normKey(form.key))) throw new AppError('Device Key inválida. São 12 caracteres (ex.: 7F3A-9C21-B4E8).', 'INVALID_INPUT');
 
+  if (hasPl && kind === 'm3u' && notAList(form.m3u)) throw new AppError(notAList(form.m3u), 'INVALID_INPUT');
   if (hasPl && kind === 'm3u' && !URL_RE.test(m3u)) throw new AppError(M3U_MSG, 'INVALID_INPUT');
   if (hasPl && kind === 'xtream') {
     if (!(url && user && form.pass)) throw new AppError('Lista incompleta: preencha endereço, usuário e senha — ou deixe os três vazios.', 'INVALID_INPUT');
@@ -1647,11 +1718,26 @@ const ACTIONS = {
   },
   'edit-pl'(el) { return ACTIONS['open-pl'](el); },
   'mf-toggle'() { S.mf.show = !S.mf.show; render(); },
+  'mf-paste'() { S.mf.paste = S.mf.paste === undefined ? '' : undefined; render(); document.getElementById('m-paste')?.focus(); },
+  'mf-fill'() {
+    const f = S.mf, r = parseResellerMsg(f.paste);
+    if (r.user && r.pass && r.dns.length) {
+      f.kind = 'xtream'; f.url = r.dns[0]; f.user = r.user; f.pass = r.pass; f.dns = r.dns.slice(1).join('\n');
+    } else if (r.links.length) {
+      f.kind = 'm3u'; f.m3u = r.links[0];
+    } else {
+      f.err = 'Não achei usuário, senha, DNS nem link nessa mensagem.'; return render();
+    }
+    f.err = ''; f.paste = undefined; render();
+    toast('ok', 'Campos preenchidos. Confira e salve.');
+  },
   async 'save-pl'() {
     if (S.mf.busy) return;
     const c = S.data.customers.find(x => x.id === S.modal.id); if (!c) return;
     const f = S.mf, m3u = withHttp(f.m3u), url = withHttp(f.url), user = String(f.user || '').trim();
     if (f.kind === 'm3u') {
+      const why = notAList(f.m3u);
+      if (why) { f.err = why; return render(); }
       if (!URL_RE.test(m3u)) { f.err = M3U_MSG; return render(); }
     } else {
       if (!URL_RE.test(url)) { f.err = URL_MSG; return render(); }
@@ -1662,7 +1748,7 @@ const ACTIONS = {
       await rpc('upsert_customer_playlist', f.kind === 'm3u'
         ? { p_mac: c.mac, p_server_url: null, p_username: null, p_password: null, p_kind: 'm3u', p_m3u_url: m3u }
         : { p_mac: c.mac, p_server_url: url, p_username: user, p_password: f.pass, p_kind: 'xtream', p_m3u_url: null });
-      await rpc('set_playlist_backups', { p_mac: c.mac, p_backups: f.kind === 'm3u' ? '' : String(f.dns || '') });
+      await rpc('set_playlist_backups', { p_mac: c.mac, p_backups: String(f.dns || '') });
       S.flashId = c.id; S.modal = null;
       toast('ok', 'Lista salva. O aparelho pega a nova na próxima abertura do app.');
       await loadAll();

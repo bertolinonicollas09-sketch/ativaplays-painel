@@ -1,10 +1,10 @@
 {
-  "build": 396,
-  "version": "3.9.6",
+  "build": 397,
+  "version": "3.9.7",
   "apk": "",
   "apk2": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/tv.apk",
   "pc": "https://bertolinonicollas09-sketch.github.io/ativaplays-painel/pc.exe",
-  "apk_sha256": "a8b9a70cc7296a97591730291b6d1a1ba6852c310b98acde397dd9f00bcb68fe",
-  "pc_sha256": "44df5d67f6092927ef19b358c6e203f98b855d28bea1eaa11b72620ab781b53e",
-  "notes": "Canais ao vivo: o app não fica mais reconectando à toa com o canal funcionando, e não aparece mais \"a transmissão foi interrompida\" com a imagem rodando. Se o canal cair de verdade, ele continua reconectando sozinho. Quem ainda está na 3.9.2 ou anterior, no celular, tablet ou TV Box: abra is.gd/ativaplays no navegador (na TV Box, pelo app Downloader), baixe e instale por cima; a ativação continua."
+  "apk_sha256": "c43bcadedd43fbb6b490c12fedbff76350bd619ba7e7ff7b9121356adb163bfe",
+  "pc_sha256": "d3ba2863995422fdab21f862d3814b2deb7e09bd54d88a60a65bb131ff71893b",
+  "notes": "\"Continuar assistindo\" agora abre direto: o filme volta no ponto em que parou, a série abre no episódio certo e, ao terminar um episódio, o próximo aparece no lugar. Listas: links curtos, encurtadores e links copiados do WhatsApp agora carregam filmes e séries em segundos, e o app tenta o DNS reserva se o endereço principal cair. Mensagens claras quando a lista está vencida, bloqueada ou com usuário/senha errados. Quem ainda está na 3.9.2 ou anterior, no celular, tablet ou TV Box: abra is.gd/ativaplays no navegador (na TV Box, pelo app Downloader), baixe e instale por cima; a ativação continua."
 }
